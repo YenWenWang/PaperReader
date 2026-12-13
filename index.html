@@ -57,7 +57,7 @@
     }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden">
+<body class="h-screen h-[100dvh] flex flex-col overflow-hidden">
   <!-- Top Header -->
   <header class="shrink-0 z-30 bg-white border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
@@ -265,12 +265,12 @@
             <h3 class="text-base font-bold text-slate-900">Host Free on GitHub Pages</h3>
           </div>
           <p class="text-sm text-slate-600 leading-relaxed">
-            This app runs 100% client-side with zero backend or API keys. To install it on your iPhone or Android for free and update its built-in journal formats:
+            PaperWalk is a single self-contained HTML file with zero backend or API keys. Just uploading <code class="px-1 py-0.5 rounded bg-slate-100 text-xs">index.html</code> to GitHub Pages is all you need—every update is a one-file replace.
           </p>
           <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
-            <li>Create a public GitHub repo and save this page as <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs">index.html</code>.</li>
-            <li>Download the generated <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs">manifest.json</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs">sw.js</code> below into the same folder.</li>
-            <li>Enable <strong>Settings &rarr; Pages &rarr; Deploy from branch</strong>, then open on your phone and tap <strong>Share &rarr; Add to Home Screen</strong>.</li>
+            <li>Create a public GitHub repo and save this file as <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs">index.html</code>.</li>
+            <li>Enable <strong>Settings &rarr; Pages &rarr; Deploy from branch</strong>, then open the URL in Safari or Chrome and tap <strong>Share &rarr; Add to Home Screen</strong>.</li>
+            <li><em>Optional:</em> Add <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs">manifest.json</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs">sw.js</code> below only if you want offline home-screen launch without internet.</li>
           </ol>
           <div class="flex flex-wrap gap-2 pt-2">
             <button id="dlManifestBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
@@ -300,11 +300,11 @@
             </li>
             <li class="flex items-start gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
-              <span><strong>Silent Keep-Alive Track:</strong> Plays an inaudible looping WAV buffer during synthesis to help keep lock-screen controls active.</span>
+              <span><strong>iOS Silent-Switch Bypass:</strong> Uses <code class="text-xs">audioSession.type = 'playback'</code> plus an optional silent WAV bridge so audio plays even when the hardware Silent switch is on.</span>
             </li>
             <li class="flex items-start gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
-              <span><strong>Tested Across 5 Real Journals:</strong> XY-cut full-width band detection, front-matter gate, plot-label/table/equation filtering, and inline statistics removal.</span>
+              <span><strong>Pocket Dim Mode &amp; Wake Lock:</strong> Keeps browser TTS alive in your pocket on Safari and Chrome without turning off the screen (double-tap to wake).</span>
             </li>
           </ul>
           <div id="envCapabilities" class="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1"></div>
@@ -314,17 +314,20 @@
   </div></main>
 
   <!-- Docked Bottom Walk Player (Never overlaps page content) -->
-  <footer id="walkPlayerFooter" class="shrink-0 z-40 bg-slate-900 text-white border-t border-slate-800 shadow-2xl">
+  <footer id="walkPlayerFooter" class="shrink-0 z-40 bg-slate-900 text-white border-t border-slate-800 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
     <div class="max-w-6xl mx-auto px-4 py-2">
-      <!-- Progress Bar & Collapse Toggle -->
-      <div class="flex items-center gap-3 mb-1.5">
-        <span id="playerSectionLabel" class="text-xs font-medium text-indigo-300 truncate max-w-[50%]">Ready to play</span>
+      <!-- Progress Bar & Collapse Toggle (tapping bar when minimized expands it right back) -->
+      <div id="playerProgressHeader" class="flex items-center gap-2.5 mb-1.5 cursor-pointer select-none">
+        <span id="playerSectionLabel" class="text-xs font-medium text-indigo-300 truncate max-w-[46%]">Ready to play</span>
         <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
           <div id="playerProgressBar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
         </div>
         <span id="playerCounter" class="text-xs text-slate-400 tabular-nums shrink-0">0 / 0</span>
-        <button id="togglePlayerCollapseBtn" type="button" class="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition" title="Minimize / expand player bar">
-          <i id="playerCollapseIcon" data-lucide="chevron-down" class="w-4 h-4"></i>
+        <button id="pocketDimBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] font-medium transition shrink-0" title="Pocket Dim Mode (keeps screen awake & pitch-black for walking)">
+          🌙
+        </button>
+        <button id="togglePlayerCollapseBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold transition shrink-0" title="Minimize / expand player bar" aria-label="Minimize or expand player bar">
+          <span id="playerCollapseArrow">▾</span>
         </button>
       </div>
 
@@ -432,14 +435,25 @@
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-slate-700">Pocket lock-screen keep-alive</span>
-            <input id="optKeepAlive" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
+            <input id="optKeepAlive" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
           </label>
+          <div class="pt-2 border-t border-slate-100">
+            <button id="testAudioBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">🔊 Test Phone Audio &amp; Voice</button>
+            <p id="audioDiagText" class="mt-1.5 text-[11px] text-slate-500 hidden"></p>
+          </div>
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
         <button id="doneSettingsBtn" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Done</button>
       </div>
     </div>
+  </div>
+
+  <!-- Pocket Dim Mode Overlay (pitch-black OLED screen saver + Wake Lock so phone keeps reading in your pocket) -->
+  <div id="pocketDimOverlay" class="hidden fixed inset-0 z-[100] bg-black text-slate-500 flex flex-col items-center justify-center p-8 text-center select-none touch-manipulation">
+    <p class="text-xs uppercase tracking-widest text-slate-600 mb-3">Pocket Dim Mode · Screen Awake</p>
+    <p id="pocketDimSection" class="text-sm text-slate-400 max-w-xs mb-8 truncate">Playing...</p>
+    <button id="pocketDimWakeBtn" type="button" class="px-5 py-3 rounded-full border border-slate-800 text-slate-400 text-xs font-medium active:bg-slate-900">Double-tap anywhere or tap here to wake</button>
   </div>
 
   <!-- Toast Notification -->
@@ -616,7 +630,6 @@
         envCapabilities: document.getElementById('envCapabilities'),
         walkPlayerFooter: document.getElementById('walkPlayerFooter'),
         togglePlayerCollapseBtn: document.getElementById('togglePlayerCollapseBtn'),
-        playerCollapseIcon: document.getElementById('playerCollapseIcon'),
         playerSectionLabel: document.getElementById('playerSectionLabel'),
         playerProgressBar: document.getElementById('playerProgressBar'),
         playerCounter: document.getElementById('playerCounter'),
@@ -1269,7 +1282,8 @@
                     pb.isBold !== abstractMeta.isBold ||
                     (abstractMeta.domFontName && pb.domFontName && pb.domFontName !== abstractMeta.domFontName);
                   const movedBand = pg.pageNum !== abstractMeta.pageNum || streamIdx !== abstractMeta.streamIdx;
-                  if (fontChanged || movedBand) {
+                  const isLowercaseContinuation = !fontChanged && /^[a-z]/.test(text);
+                  if (fontChanged || (movedBand && !isLowercaseContinuation)) {
                     currentSection = 'Main Text';
                     currentMajorSection = 'Main Text';
                     currentHeadingLevel = 1;
@@ -1406,9 +1420,10 @@
             const gap = it.x - prevEnd;
             const refFont = Math.min(prevFont, it.fontSize);
             if (gap > refFont * 1.8) gapCount++;
-            // Lower space threshold (0.09 * font) so tightly-kerned journals never glue words together
+            // Adaptive word-space threshold: display/title fonts (>=14pt, e.g. Nature 26pt) use tighter tracking (~0.055*font) than body text (~0.09*font)
             const prevWasDropCap = prevIsDropCap && text.length === 1 && /^[A-Z]$/.test(text) && /^[a-z]/.test(s);
-            if (!prevWasDropCap && gap > Math.max(0.75, refFont * 0.09) && !text.endsWith(' ') && !s.startsWith(' ')) {
+            const spaceFactor = refFont >= 14 ? 0.055 : 0.09;
+            if (!prevWasDropCap && gap > Math.max(0.75, refFont * spaceFactor) && !text.endsWith(' ') && !s.startsWith(' ')) {
               text += ' ';
             }
           }
@@ -1932,8 +1947,19 @@
             indentPx >= Math.max(6, bodyFontSize * 0.65) && indentPx <= bodyFontSize * 3.5 &&
             prevIndentPx < 4.5 &&
             (prevEndedSentence || prevWidth < typicalLineW * 0.82);
+          // Prevent display equations (e.g. Eq. 11 in tight 2-column PDFs) from merging into preceding or following prose in PDF.js
+          const eqNumLineRe = /(?:^|\s)\(\d{1,3}[a-z]?\)\s*$/;
+          const curHasEqNum = cur.lines.some((l) => eqNumLineRe.test(l.text.trim()) && !hasProseSentence(l.text));
+          const lnHasEqNum = eqNumLineRe.test(ln.text.trim()) && !hasProseSentence(ln.text);
+          const curTextSoFar = cur.lines.map((l) => l.text).join(' ');
+          const prevEndedColonBeforeEq = /:\s*$/.test(lastLn.text.trim()) && indentPx >= Math.max(8, bodyFontSize * 1.1) && !hasProseSentence(ln.text);
+          const eqStartBreak = lnHasEqNum && hasProseSentence(curTextSoFar);
+          const eqEndBreak = curHasEqNum && indentPx <= bodyFontSize * 3.2 &&
+            !eqNumLineRe.test(ln.text.trim()) &&
+            !/^(?:Median|Argmin|Argmax|Var|Cov|Pr)\b/.test(ln.text.trim()) &&
+            (hasProseSentence(ln.text) || (/^[A-Za-z][a-z]{2,}/.test(ln.text.trim()) && ln.text.length >= 20));
 
-          if (dy > Math.max(cur.avgFont * 1.78, bodyFontSize * 1.68) || fontDiff > 1.4 || isNewHeading || isCaptionStart || isRefItemStart || isIndentParaBreak) {
+          if (dy > Math.max(cur.avgFont * 1.78, bodyFontSize * 1.68) || fontDiff > 1.4 || isNewHeading || isCaptionStart || isRefItemStart || isIndentParaBreak || prevEndedColonBeforeEq || eqStartBreak || eqEndBreak) {
             flush();
             cur = { lines: [ln], lastY: ln.y, avgFont: ln.avgFont };
           } else {
@@ -1956,16 +1982,16 @@
         }
         // Handle tight-kerned PDFs (e.g. Oxford/AdvP) where spaces between words are narrow:
         // a long block (>60 chars) dominated by lowercase letters (>=62%) with 5+ lowercase runs and no trailing equation number is prose!
-        if (t.length >= 60 && !/\(\d{1,3}[a-z]?\)\s*$/.test(t.trim()) && /[.,;:]/.test(t)) {
+        if (t.length >= 60 && !/(?:^|\s)\(\d{1,3}[a-z]?\)(?:\s|$)/.test(t.trim()) && /[.,;:]/.test(t)) {
           const lowRuns = (t.match(/[a-z]{3,}/g) || []).length;
           const lowChars = (t.match(/[a-z]/g) || []).length;
           const toks = t.split(/\s+/).filter(Boolean);
           const capToks = toks.filter((w) => /^[A-Z][a-z]/.test(w)).length;
           if (lowRuns >= 5 && lowChars / t.length >= 0.62 && capToks / Math.max(1, toks.length) < 0.45) return true;
         }
-        // Inline English connecting clauses (e.g. "belongs to, ..., can be estimated with ...", "of each estimator. The estimators we consider...")
+        // Inline English connecting clauses (e.g. "belongs to, ..., can be estimated with ...", "and root-mean-square error (RMSE;", "of each estimator.")
         if (!/\(\d{1,3}[a-z]?\)\s*$/.test(t.trim()) &&
-            /\b(?:we\s+(?:can|explain|define|consider|aim|calculated|simulated|compare|estimated|used)|can\s+be\s+estimated|is\s+the\s+number\s+of|of\s+each\s+estimator|belongs\s+to|where\s+[A-Za-z0-9_;]+\s+(?:is|are|denotes?))\b/i.test(t)) {
+            /\b(?:we\s+(?:can|explain|define|consider|aim|calculated|simulated|compare|estimated|used)|can\s+be\s+estimated|is\s+the\s+number\s+of|of\s+each\s+estimator|belongs\s+to|root-mean-square\s+error|where\s+[A-Za-z0-9_;]+\s+(?:is|are|denotes?))\b/i.test(t)) {
           return true;
         }
         return false;
@@ -1983,13 +2009,20 @@
         if (isCoreSectionHeading(t) || /^\d+(?:\.\d+)*\.?\s*[A-Z][a-z]{2,}/.test(t.trim())) return null;
 
         // Display equation heuristic (LaTeX/Word/OUP math fonts, legacy encodings ¼/þ/ð/Þ/(cid:), numbered equations "(1)", or operator-dense lines)
-        const mathSyms = (t.match(/[=¼þðÞ<>±×÷∑∫∂√∏≈≠≤≥→↔∞~{}[\]λμψθασβγδπρχΔΩ]/g) || []).length;
+        const mathSyms = (t.match(/[=¼þðÞ<>±×÷−∑∫∂√∏≈≠≤≥→↔∞~{}[\]λμψθασβγδπρχφϕΔΩ]/g) || []).length;
         const hasEqOp = /[=¼<>±×÷∑∫∂√∏≈≠≤≥→↔∞]/.test(t);
         const hasCidMath = /\(cid:\d+\)/.test(t);
-        const hasEqNumber = /\(\d{1,3}[a-z]?\)\s*$/.test(t);
+        const hasEqNumber = /(?:^|\s)\(\d{1,3}[a-z]?\)(?:\s|$)/.test(t);
+        const hasMathOpWord = /\b(?:Median|Argmin|Argmax|Var|Cov|Pr|lim|sup|inf|exp|log|sin|cos|max|min)\b/.test(t);
         // Tiny stray superscript/subscript fragments (e.g. "ðidÞ ðjdÞ") with math glyphs but no equation operator/number are silent fragments, not spoken equations
         if (t.length < 18 && mathSyms >= 1 && !hasEqOp && !hasEqNumber && !hasCidMath) return 'figure';
-        if (t.length < 240 && hasEqNumber && (mathSyms >= 1 || hasCidMath || /[+\-*/^]/.test(t)) && !hasProseSentence(t)) return 'equation';
+        if (t.length < 260 && hasEqNumber && (mathSyms >= 1 || hasCidMath || hasMathOpWord || /[+\-*/^]/.test(t)) && !hasProseSentence(t)) return 'equation';
+        // Fallback for PDF.js custom-font equations where operators (+, =) decoded as spaces (e.g. "p0idjh p1idjh 1 (4)")
+        if (t.length >= 6 && t.length < 160 && hasEqNumber && !hasProseSentence(t) && !isReferenceEntry(t) && !/^(?:fig(?:ure)?|table|panel|section|step|note)\b/i.test(t.trim())) {
+          const nonEqPart = t.replace(/(?:^|\s)\(\d{1,3}[a-z]?\)(?:\s|$)/g, ' ').trim();
+          const eqNormWords = (nonEqPart.match(/\b[A-Za-z]?[a-z]{4,}\b/g) || []).length;
+          if (nonEqPart.length >= 2 && eqNormWords <= 2) return 'equation';
+        }
         if (pb && pb.mathFontRatio >= 0.25 && (hasEqOp || hasEqNumber || t.length >= 16) && !hasProseSentence(t)) return 'equation';
         if (t.length < 220 && (hasEqOp || hasEqNumber) && (mathSyms >= 2 || (mathSyms >= 1 && hasCidMath)) && !hasProseSentence(t)) return 'equation';
         if (t.length < 140 && /^[a-zA-Z0-9\s().,′':;+\-*/=¼þðÞ<>^_|]+$/.test(t) && /[=¼]/.test(t) && !hasProseSentence(t)) return 'equation';
@@ -2402,7 +2435,13 @@
         const proseConnectorRe = /\b(?:the|and|for|with|from|that|this|which|where|because|since|thus|hence|then|when|while|can|may|will|would|could|should|is|are|was|were|be|been|have|has|had|we|our|to|of|in|on|by|as|at|get|combine|equation|note|also|define|below|above|using|estimates?|estimator|kinship)\b/i;
         const hasAnyEqNum = (s) => /(?:^|\s)\(\d{1,3}[a-z]?\)(?:\s|$)/.test(String(s || '').trim());
         const isMathFrag = (o) => {
-          if (o.role === 'heading' || o.role === 'title' || o.role === 'references' || o.role === 'header_footer' || o.tableGroupKey) return false;
+          if (o.role === 'heading' || o.role === 'title' || o.role === 'references' || o.tableGroupKey) return false;
+          if (o.role === 'header_footer') {
+            const pH = o.pageH || 800;
+            const yT = o.yTop || 0;
+            // Never absorb real top/bottom running headers/page numbers, ONLY mid-page tiny math denominators/subscripts!
+            if (yT < pH * 0.08 || yT > pH * 0.92 || yT === 0) return false;
+          }
           const ot = (o.raw || '').trim();
           if (/^(?:fig(?:ure)?\.?|table|extended\s+data)\s*\d/i.test(ot)) return false;
           if (o.isEquation) return true;
@@ -2596,6 +2635,11 @@
             const eqSpoken = numM ? `Equation ${numM[1]}.` : 'Equation.';
             b.eqAnchorKey = key;
             b.eqSpokenText = eqSpoken;
+            const eqSpan = (b.xMax || 0) - (b.xMin || 0);
+            const eqMid = ((b.xMin || 0) + (b.xMax || dim.w)) / 2;
+            const isHalfColEq = eqSpan > 0 && eqSpan < dim.w * 0.52;
+            const eqCropLeft = isHalfColEq ? Math.max(0, Math.min((b.xMin || 0) - 18, eqMid < dim.w * 0.5 ? 0 : dim.w * 0.48)) : 0;
+            const eqCropRight = isHalfColEq ? Math.min(dim.w, Math.max((b.xMax || dim.w) + 18, eqMid < dim.w * 0.5 ? dim.w * 0.52 : dim.w)) : dim.w;
             anchors.set(key, {
               key,
               kind: 'equation',
@@ -2603,8 +2647,8 @@
               page: b.page,
               cropTop: Math.max(dim.h * 0.025, (b.yTop || 0) - 24),
               cropBot: Math.min(dim.h * 0.975, (b.yBot || dim.h * 0.2) + 24),
-              cropLeft: 0,
-              cropRight: dim.w,
+              cropLeft: eqCropLeft,
+              cropRight: eqCropRight,
               pageW: dim.w,
               pageH: dim.h,
               caption: `Display equation on page ${b.page}`
@@ -3162,33 +3206,76 @@
       let activeUtterance = null;
       let startWatchdogTimer = null;
 
-      // Mobile browsers (iOS Safari & Android Chrome) silently drop or stall single utterances > ~250 chars.
-      // Split paragraphs cleanly into <= 200-char sentence/clause chunks so phone playback is rock-solid.
-      function splitIntoSpeechChunks(text, maxLen = 200) {
+      // Split very long paragraphs on natural sentence/clause boundaries so speech stays smooth
+      // while avoiding mobile Safari's long-utterance stall bug.
+      function splitIntoSpeechChunks(text, maxLen) {
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+        const limit = maxLen || (isMobile ? 340 : 900);
         const clean = String(text || '').replace(/\s+/g, ' ').trim();
         if (!clean) return [];
-        if (clean.length <= maxLen) return [clean];
-        const sentences = clean.split(/(?<=[.!?;:])\s+/);
+        if (clean.length <= limit) return [clean];
+        const sentences = clean.split(/(?<=[.!?])\s+/);
         const chunks = [];
         let buf = '';
-        const pushPiece = (piece) => {
-          if (piece.length <= maxLen) {
+        const pushSub = (piece) => {
+          if (piece.length <= limit) {
             if (!buf) { buf = piece; }
-            else if (buf.length + 1 + piece.length <= maxLen) { buf += ' ' + piece; }
+            else if (buf.length + 1 + piece.length <= limit) { buf += ' ' + piece; }
             else { chunks.push(buf); buf = piece; }
             return;
           }
-          // Sub-split extra-long sentences on commas or spaces
-          const words = piece.split(' ');
-          for (const w of words) {
-            if (!buf) { buf = w; }
-            else if (buf.length + 1 + w.length <= maxLen) { buf += ' ' + w; }
-            else { chunks.push(buf); buf = w; }
+          // Prefer natural clause pauses (commas, semicolons, em-dashes) before falling back to word breaks
+          const clauses = piece.split(/(?<=[,;:—–])\s+/);
+          for (const cl of clauses) {
+            if (cl.length <= limit) {
+              if (!buf) { buf = cl; }
+              else if (buf.length + 1 + cl.length <= limit) { buf += ' ' + cl; }
+              else { chunks.push(buf); buf = cl; }
+            } else {
+              for (const w of cl.split(' ')) {
+                if (!buf) { buf = w; }
+                else if (buf.length + 1 + w.length <= limit) { buf += ' ' + w; }
+                else { chunks.push(buf); buf = w; }
+              }
+            }
           }
         };
-        for (const s of sentences) pushPiece(s);
+        for (const s of sentences) pushSub(s);
         if (buf) chunks.push(buf);
         return chunks;
+      }
+
+      function pickBestDefaultVoice() {
+        const v = state.voices.length ? state.voices : (('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : []);
+        if (!v.length) return null;
+        // On iOS/mobile, explicit local English voices (e.g. Samantha / Daniel / Google US English) are far more reliable than leaving voice null
+        const enLocal = v.filter((x) => x.localService && /^en[-_]/i.test(x.lang || ''));
+        const preferred = enLocal.find((x) => /samantha|aaron|daniel|karen|alex|google us english/i.test(x.name || ''));
+        return preferred || enLocal.find((x) => x.default) || enLocal[0] || v.find((x) => /^en/i.test(x.lang || '')) || v[0] || null;
+      }
+
+      // Request iOS 'playback' AudioSession (Safari 16.4+ & iOS Chrome) so audio ignores the hardware Ring/Silent switch
+      if ('audioSession' in navigator) {
+        try { navigator.audioSession.type = 'playback'; } catch (e) {}
+      }
+
+      function unlockMobileAudio() {
+        // 1. W3C AudioSession API (iOS Safari 16.4+ & iOS Chrome): promotes page audio to Playback category (bypasses Silent switch)
+        if ('audioSession' in navigator) {
+          try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+        // 2. Unlock Web AudioContext synchronously inside user tap gesture
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          }
+        } catch (e) {}
+        // 3. Silent HTML5 <audio> WAV bridge synchronously inside tap gesture (ensures Playback audio route on older iOS too)
+        if (els.optKeepAlive.checked) {
+          try { els.keepAliveAudio.play().catch(() => {}); } catch (e) {}
+        }
       }
 
       function startPlayback(fromIndex) {
@@ -3203,6 +3290,8 @@
         if (typeof fromIndex === 'number') {
           state.playback.currentIndex = Math.max(0, Math.min(state.spokenQueue.length - 1, fromIndex));
         }
+        unlockMobileAudio();
+        requestWakeLock();
         state.playback.isPlaying = true;
         // Refresh voices lazily on mobile (iOS Safari populates getVoices() after first user gesture)
         if (!state.voices.length) loadVoices();
@@ -3214,8 +3303,13 @@
         if (startWatchdogTimer) { clearTimeout(startWatchdogTimer); startWatchdogTimer = null; }
         activeUtterance = null;
         state.playback.isPlaying = false;
+        releaseWakeLock();
+        // On iOS Safari, calling speechSynthesis.cancel() when IDLE can wedge the speech engine silently!
         if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
+          const synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) {
+            try { synth.cancel(); } catch (e) {}
+          }
         }
         try { els.keepAliveAudio.pause(); } catch (e) {}
         if ('mediaSession' in navigator) {
@@ -3255,7 +3349,7 @@
           playSectionChime();
         }
 
-        const chunks = splitIntoSpeechChunks(item.cleaned, 200);
+        const chunks = splitIntoSpeechChunks(item.cleaned);
         if (!chunks.length) {
           if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
             state.playback.currentIndex++;
@@ -3268,7 +3362,7 @@
 
         const chosenVoice = state.playback.voiceURI
           ? state.voices.find((v) => v.voiceURI === state.playback.voiceURI)
-          : null;
+          : pickBestDefaultVoice();
         const rate = item.role === 'heading' ? Math.max(0.85, state.playback.rate * 0.92) : state.playback.rate;
         let chunkIdx = 0;
 
@@ -3470,10 +3564,77 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      els.togglePlayerCollapseBtn.addEventListener('click', () => {
-        const collapsed = els.walkPlayerFooter.classList.toggle('player-collapsed');
-        els.playerCollapseIcon.setAttribute('data-lucide', collapsed ? 'chevron-up' : 'chevron-down');
-        if (window.lucide) window.lucide.createIcons();
+      const playerCollapseArrow = document.getElementById('playerCollapseArrow');
+      const playerProgressHeader = document.getElementById('playerProgressHeader');
+      function togglePlayerCollapse(forceExpand = false) {
+        const isCollapsed = els.walkPlayerFooter.classList.contains('player-collapsed');
+        const nextCollapsed = forceExpand ? false : !isCollapsed;
+        els.walkPlayerFooter.classList.toggle('player-collapsed', nextCollapsed);
+        if (playerCollapseArrow) playerCollapseArrow.textContent = nextCollapsed ? '▴' : '▾';
+      }
+      els.togglePlayerCollapseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlayerCollapse(false);
+      });
+      if (playerProgressHeader) {
+        playerProgressHeader.addEventListener('click', () => {
+          if (els.walkPlayerFooter.classList.contains('player-collapsed')) {
+            togglePlayerCollapse(true);
+          }
+        });
+      }
+
+      // Screen Wake Lock + Pocket Dim Mode (keeps phone speaking continuously in your pocket with OLED black screen)
+      let wakeLockSentinel = null;
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          }
+        } catch (e) {}
+      }
+      function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          try { wakeLockSentinel.release(); } catch (e) {}
+          wakeLockSentinel = null;
+        }
+      }
+      const pocketDimBtn = document.getElementById('pocketDimBtn');
+      const pocketDimOverlay = document.getElementById('pocketDimOverlay');
+      const pocketDimSection = document.getElementById('pocketDimSection');
+      const pocketDimWakeBtn = document.getElementById('pocketDimWakeBtn');
+      if (pocketDimBtn && pocketDimOverlay) {
+        pocketDimBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pocketDimOverlay.classList.remove('hidden');
+          if (pocketDimSection) pocketDimSection.textContent = els.playerSectionLabel.textContent || 'Playing...';
+          requestWakeLock();
+          if (!state.playback.isPlaying && state.spokenQueue.length) startPlayback();
+        });
+        let lastDimTap = 0;
+        pocketDimOverlay.addEventListener('click', () => {
+          const now = Date.now();
+          if (now - lastDimTap < 420) {
+            pocketDimOverlay.classList.add('hidden');
+          }
+          lastDimTap = now;
+        });
+        if (pocketDimWakeBtn) {
+          pocketDimWakeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pocketDimOverlay.classList.add('hidden');
+          });
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.playback.isPlaying) {
+          requestWakeLock();
+          if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+            try { window.speechSynthesis.resume(); } catch (e) {}
+          }
+        }
       });
 
       els.pdfFileInput.addEventListener('change', (e) => {
@@ -3676,7 +3837,12 @@
         }
         const card = e.target.closest('.spoken-item');
         if (card) {
-          startPlayback(Number(card.dataset.qidx));
+          const qidx = Number(card.dataset.qidx);
+          if (state.playback.isPlaying && state.playback.currentIndex === qidx) {
+            stopPlayback();
+          } else {
+            startPlayback(qidx);
+          }
         }
       });
 
@@ -3707,6 +3873,48 @@
         if (state.playback.isPlaying) stopPlayback();
         else startPlayback();
       });
+
+      const testAudioBtn = document.getElementById('testAudioBtn');
+      const audioDiagText = document.getElementById('audioDiagText');
+      if (testAudioBtn && audioDiagText) {
+        testAudioBtn.addEventListener('click', () => {
+          audioDiagText.classList.remove('hidden');
+          unlockMobileAudio();
+          playSectionChime();
+          if (!('speechSynthesis' in window)) {
+            audioDiagText.textContent = 'Browser does not support speechSynthesis.';
+            return;
+          }
+          loadVoices();
+          const synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
+          if (synth.paused) { try { synth.resume(); } catch (e) {} }
+          const v = state.playback.voiceURI
+            ? state.voices.find((x) => x.voiceURI === state.playback.voiceURI)
+            : pickBestDefaultVoice();
+          const u = new SpeechSynthesisUtterance('PaperWalk audio test.');
+          u.lang = (v && v.lang) ? v.lang : 'en-US';
+          u.volume = 1;
+          u.rate = 1;
+          if (v) u.voice = v;
+          let started = false;
+          audioDiagText.textContent = `Testing... Voices: ${state.voices.length} · Voice: ${v ? v.name : 'Default'}`;
+          u.onstart = () => {
+            started = true;
+            audioDiagText.textContent = `Speech engine started (${v ? v.name : 'Default'}, ${state.voices.length} voices). If you heard the chime but not speech on iPhone, flip the side Silent switch OFF (YouTube ignores Silent mode, Safari speech does not).`;
+          };
+          u.onerror = (ev) => {
+            audioDiagText.textContent = `Speech error: ${ev.error || 'unknown'} (${state.voices.length} voices).`;
+          };
+          activeUtterance = u;
+          synth.speak(u);
+          setTimeout(() => {
+            if (!started) {
+              audioDiagText.textContent = `Speech did not start (${state.voices.length} voices). Check iPhone Silent switch or open directly in Safari/Chrome.`;
+            }
+          }, 1500);
+        });
+      }
       els.prevParaBtn.addEventListener('click', () => stepParagraph(-1));
       els.nextParaBtn.addEventListener('click', () => stepParagraph(1));
       els.prevSectionBtn.addEventListener('click', () => jumpRelativeSection(-1));
