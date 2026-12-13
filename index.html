@@ -155,6 +155,14 @@
           </div>
         </div>
       </div>
+      <!-- Temporarily Saved Recent Papers (IndexedDB, 7-day local cache) -->
+      <div id="recentPapersBar" class="hidden mt-3 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Recent Papers (Saved in Browser · 7d)</span>
+          <button id="clearRecentPapersBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-600 transition">Clear all</button>
+        </div>
+        <div id="recentPapersList" class="flex flex-wrap gap-1.5"></div>
+      </div>
     </section>
 
     <!-- TAB 1: LISTEN & WALK -->
@@ -207,16 +215,7 @@
               <span class="text-sm font-semibold text-slate-800">Spoken Queue</span>
               <span id="queueCountPill" class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">0 paragraphs</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="copyCleanTextBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy Clean Text</span>
-              </button>
-              <button id="exportScriptBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>Export .txt</span>
-              </button>
-            </div>
+
           </div>
 
           <div id="spokenList" class="p-4 space-y-3"></div>
@@ -248,10 +247,7 @@
           <h3 class="text-base font-bold text-slate-900">Walk Bookmarks</h3>
           <p class="text-xs text-slate-500">Paragraphs you flagged while listening so you can inspect figures or citations later at a desk.</p>
         </div>
-        <button id="exportBookmarksBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Export Notes (.md)</span>
-        </button>
+
       </div>
       <div id="bookmarksList" class="space-y-3"></div>
     </div>
@@ -281,10 +277,7 @@
               <i data-lucide="hard-drive" class="w-4 h-4"></i>
               <span>Download sw.js</span>
             </button>
-            <button id="dlIrBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
-              <i data-lucide="braces" class="w-4 h-4"></i>
-              <span>Export Semantic IR (.json)</span>
-            </button>
+
           </div>
         </div>
 
@@ -389,52 +382,46 @@
         </button>
       </div>
       <div class="p-5 space-y-3 text-sm max-h-[75vh] overflow-y-auto custom-scroll">
-        <!-- Voice & Speech Engine Section -->
+        <!-- Voice & Speech Section -->
         <div class="space-y-3 pb-3.5 border-b border-slate-200">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Voice &amp; Speech Engine</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Voice &amp; Speech</p>
           <div class="space-y-1">
             <label for="ttsEngineSelect" class="block text-xs font-medium text-slate-700">Engine (100% On-Device)</label>
             <select id="ttsEngineSelect" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
               <option value="system">System Voices (Fastest · iOS/Android Premium)</option>
               <option value="piper">Piper Neural (On-Device · ~45 MB · Screen-Off)</option>
-              <option value="kokoro">Kokoro-82M Neural (Best Quality · ~86 MB · Screen-Off)</option>
             </select>
           </div>
 
           <div id="systemVoiceGroup" class="space-y-1">
-            <label for="voiceSelect" class="block text-xs font-medium text-slate-700">System Voice</label>
+            <div class="flex items-center justify-between">
+              <label for="voiceSelect" class="block text-xs font-medium text-slate-700">System Voice</label>
+              <button id="refreshVoicesBtn" type="button" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800">Refresh list</button>
+            </div>
             <select id="voiceSelect" aria-label="Voice" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
               <option value="">Auto Best (Prefers Premium / Enhanced)</option>
             </select>
-            <p class="text-[11px] text-slate-500 leading-snug">iPhone tip: Download free natural voices in <strong>Settings &rarr; Accessibility &rarr; Spoken Content &rarr; Voices &rarr; English</strong> (e.g. Zoe/Ava Premium).</p>
+            <p class="text-[11px] text-slate-500 leading-snug">iPhone tip: After downloading <strong>Ava/Zoe (Premium or Enhanced)</strong> in iOS Settings &rarr; Accessibility &rarr; Spoken Content &rarr; Voices, <strong>force-quit Safari/Chrome and reopen</strong> so iOS exposes it to web apps.</p>
           </div>
 
           <div id="piperVoiceGroup" class="hidden space-y-1">
             <label for="piperVoiceSelect" class="block text-xs font-medium text-slate-700">Piper Neural Voice</label>
             <select id="piperVoiceSelect" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
-              <option value="en_US-hfc_female-medium">US Female (HFC · Natural)</option>
+              <option value="en_US-hfc_female-medium">US Female (HFC · Warm)</option>
+              <option value="en_US-ryan-medium">US Male (Ryan · Deep)</option>
+              <option value="en_US-amy-medium">US Female (Amy · Bright)</option>
+              <option value="en_GB-alan-medium">UK Male (Alan · British)</option>
+              <option value="en_GB-alba-medium">UK Female (Alba · Scottish)</option>
               <option value="en_US-lessac-medium">US Neutral (Lessac · Clear)</option>
-              <option value="en_US-ryan-medium">US Male (Ryan · Warm)</option>
-              <option value="en_GB-alba-medium">UK Female (Alba · Crisp)</option>
-            </select>
-          </div>
-
-          <div id="kokoroVoiceGroup" class="hidden space-y-1">
-            <label for="kokoroVoiceSelect" class="block text-xs font-medium text-slate-700">Kokoro-82M Voice</label>
-            <select id="kokoroVoiceSelect" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
-              <option value="af_heart">Heart (US Female · Warm)</option>
-              <option value="af_bella">Bella (US Female · Clear)</option>
-              <option value="am_michael">Michael (US Male · Calm)</option>
-              <option value="bf_emma">Emma (UK Female · Crisp)</option>
             </select>
           </div>
 
           <div id="neuralModelBox" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-100 p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span id="neuralStatusText" class="text-[11px] text-indigo-900 font-medium">Downloads once and caches locally in your browser.</span>
+              <span id="neuralStatusText" class="text-[11px] text-indigo-900 font-medium">Downloads ~45 MB once and caches locally in your browser.</span>
               <button id="preloadNeuralBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Preload</button>
             </div>
-            <p class="text-[11px] text-indigo-700/80">Plays through standard audio so your phone can lock with the screen off.</p>
+            <p class="text-[11px] text-indigo-700/80">Plays real audio blobs so your phone can lock with the screen completely off.</p>
           </div>
 
           <label class="flex items-center justify-between gap-2 cursor-pointer pt-1">
@@ -628,11 +615,11 @@
         playback: {
           isPlaying: false,
           currentIndex: 0,
+          currentSentenceIndex: 0,
           rate: 1.0,
           voiceURI: (() => { try { return localStorage.getItem('paperwalk_voice_uri') || ''; } catch (e) { return ''; } })(),
-          ttsEngine: (() => { try { return localStorage.getItem('paperwalk_tts_engine') || 'system'; } catch (e) { return 'system'; } })(),
+          ttsEngine: (() => { try { const v = localStorage.getItem('paperwalk_tts_engine'); return v === 'piper' ? 'piper' : 'system'; } catch (e) { return 'system'; } })(),
           piperVoice: (() => { try { return localStorage.getItem('paperwalk_piper_voice') || 'en_US-hfc_female-medium'; } catch (e) { return 'en_US-hfc_female-medium'; } })(),
-          kokoroVoice: (() => { try { return localStorage.getItem('paperwalk_kokoro_voice') || 'af_heart'; } catch (e) { return 'af_heart'; } })(),
           prosody: true
         },
         voices: [],
@@ -649,6 +636,9 @@
         pdfFileInput: document.getElementById('pdfFileInput'),
         loadSampleBtn: document.getElementById('loadSampleBtn'),
         dropZone: document.getElementById('dropZone'),
+        recentPapersBar: document.getElementById('recentPapersBar'),
+        recentPapersList: document.getElementById('recentPapersList'),
+        clearRecentPapersBtn: document.getElementById('clearRecentPapersBtn'),
         parsingBanner: document.getElementById('parsingBanner'),
         parsingStatusText: document.getElementById('parsingStatusText'),
         parsingPercent: document.getElementById('parsingPercent'),
@@ -678,12 +668,8 @@
         optNormalize: document.getElementById('optNormalize'),
         optChime: document.getElementById('optChime'),
         optKeepAlive: document.getElementById('optKeepAlive'),
-        copyCleanTextBtn: document.getElementById('copyCleanTextBtn'),
-        exportScriptBtn: document.getElementById('exportScriptBtn'),
-        exportBookmarksBtn: document.getElementById('exportBookmarksBtn'),
         dlManifestBtn: document.getElementById('dlManifestBtn'),
         dlSwBtn: document.getElementById('dlSwBtn'),
-        dlIrBtn: document.getElementById('dlIrBtn'),
         envCapabilities: document.getElementById('envCapabilities'),
         walkPlayerFooter: document.getElementById('walkPlayerFooter'),
         togglePlayerCollapseBtn: document.getElementById('togglePlayerCollapseBtn'),
@@ -700,12 +686,11 @@
         bookmarkCurrentBtn: document.getElementById('bookmarkCurrentBtn'),
         speedSelect: document.getElementById('speedSelect'),
         voiceSelect: document.getElementById('voiceSelect'),
+        refreshVoicesBtn: document.getElementById('refreshVoicesBtn'),
         ttsEngineSelect: document.getElementById('ttsEngineSelect'),
         piperVoiceSelect: document.getElementById('piperVoiceSelect'),
-        kokoroVoiceSelect: document.getElementById('kokoroVoiceSelect'),
         systemVoiceGroup: document.getElementById('systemVoiceGroup'),
         piperVoiceGroup: document.getElementById('piperVoiceGroup'),
-        kokoroVoiceGroup: document.getElementById('kokoroVoiceGroup'),
         neuralModelBox: document.getElementById('neuralModelBox'),
         neuralStatusText: document.getElementById('neuralStatusText'),
         preloadNeuralBtn: document.getElementById('preloadNeuralBtn'),
@@ -785,7 +770,429 @@
       // ==========================================
       // 6. PDF.JS GEOMETRIC PARSER (XY-Cut + Front/Back-Matter Gate)
       // ==========================================
-      async function parsePdfFile(file) {
+      // ==========================================
+      // 5b. TEMPORARY LOCAL PDF CACHE (IndexedDB · 5 papers / 7 days)
+      // ==========================================
+      const IDB_NAME = 'paperwalk_recent_pdfs_v1';
+      const IDB_STORE = 'papers';
+      const MAX_RECENT_PAPERS = 5;
+      const RECENT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+      function openPaperDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveProcessedPdfToCache(fileMeta, pdfBytes, pagesData, title) {
+        try {
+          const db = await openPaperDb();
+          const now = Date.now();
+          const id = `${fileMeta.name}_${fileMeta.size}`;
+          const rec = {
+            id,
+            name: fileMeta.name,
+            size: fileMeta.size,
+            title: title || fileMeta.name,
+            savedAt: now,
+            pdfBytes: new Uint8Array(pdfBytes.slice(0)),
+            pagesData,
+            lastIndex: 0,
+            lastSentenceIndex: 0
+          };
+          await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(rec);
+            tx.oncomplete = res;
+            tx.onerror = () => rej(tx.error);
+          });
+          // Prune expired (>7d) and cap at MAX_RECENT_PAPERS
+          const all = await listCachedPapers();
+          const toDelete = all
+            .filter((x, i) => i >= MAX_RECENT_PAPERS || (now - x.savedAt) > RECENT_TTL_MS)
+            .map((x) => x.id);
+          if (toDelete.length) {
+            await new Promise((res) => {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              const st = tx.objectStore(IDB_STORE);
+              toDelete.forEach((k) => st.delete(k));
+              tx.oncomplete = res;
+              tx.onerror = res;
+            });
+          }
+          renderRecentPapersBar();
+        } catch (e) {}
+      }
+
+      async function updateCachedPaperProgress() {
+        if (!state.loadedPdfFile || !state.loadedPdfFile.name) return;
+        try {
+          const db = await openPaperDb();
+          const id = `${state.loadedPdfFile.name}_${state.loadedPdfFile.size}`;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(id);
+          req.onsuccess = () => {
+            const rec = req.result;
+            if (rec) {
+              rec.lastIndex = state.playback.currentIndex;
+              rec.lastSentenceIndex = state.playback.currentSentenceIndex || 0;
+              store.put(rec);
+            }
+          };
+        } catch (e) {}
+      }
+
+      async function listCachedPapers() {
+        try {
+          const db = await openPaperDb();
+          const now = Date.now();
+          const items = await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => rej(req.error);
+          });
+          return items
+            .filter((x) => (now - (x.savedAt || 0)) <= RECENT_TTL_MS)
+            .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function loadCachedPaperById(id) {
+        if (!window.pdfjsLib) { showToast('PDF.js failed to load.'); return; }
+        stopPlayback();
+        els.parsingBanner.classList.remove('hidden');
+        els.parsingStatusText.textContent = 'Opening saved paper...';
+        els.parsingPercent.textContent = '60%';
+        try {
+          const db = await openPaperDb();
+          const rec = await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(id);
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
+          if (!rec || !rec.pdfBytes) { showToast('Saved paper not found.'); return; }
+          const rawBytes = rec.pdfBytes instanceof Uint8Array ? rec.pdfBytes.slice(0) : new Uint8Array(rec.pdfBytes);
+          const pdf = await window.pdfjsLib.getDocument({ data: rawBytes }).promise;
+          state.loadedPdfDoc = pdf;
+          state.loadedPdfFile = { name: rec.name, size: rec.size };
+          state.loadedPagesData = rec.pagesData;
+          state.blockOverrides.clear();
+          clearPiperPrefetchCache();
+          runGeometricPipeline(UNIVERSAL_CONFIG);
+          if (typeof rec.lastIndex === 'number' && rec.lastIndex >= 0 && rec.lastIndex < state.spokenQueue.length) {
+            state.playback.currentIndex = rec.lastIndex;
+            state.playback.currentSentenceIndex = rec.lastSentenceIndex || 0;
+            renderSpokenList();
+            updatePlayerUI();
+          }
+          showToast(`Opened cached paper: ${(rec.title || rec.name).slice(0, 36)}`);
+        } catch (e) {
+          showToast('Could not reopen saved paper.');
+        } finally {
+          setTimeout(() => els.parsingBanner.classList.add('hidden'), 250);
+        }
+      }
+
+      async function deleteCachedPaperById(id) {
+        try {
+          const db = await openPaperDb();
+          await new Promise((res) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(id);
+            tx.oncomplete = res;
+            tx.onerror = res;
+          });
+          renderRecentPapersBar();
+        } catch (e) {}
+      }
+
+      async function clearAllCachedPapers() {
+        try {
+          const db = await openPaperDb();
+          await new Promise((res) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = res;
+            tx.onerror = res;
+          });
+          renderRecentPapersBar();
+          showToast('Cleared saved papers.');
+        } catch (e) {}
+      }
+
+      async function renderRecentPapersBar() {
+        if (!els.recentPapersBar || !els.recentPapersList) return;
+        const items = await listCachedPapers();
+        if (!items.length) {
+          els.recentPapersBar.classList.add('hidden');
+          return;
+        }
+        els.recentPapersBar.classList.remove('hidden');
+        els.recentPapersList.innerHTML = items.map((it) => `
+          <div class="inline-flex items-center gap-1 rounded-full bg-slate-100 hover:bg-indigo-50 border border-slate-200 pl-2.5 pr-1 py-0.5 text-[11px] text-slate-700 transition">
+            <button type="button" data-cached-id="${escapeHtml(it.id)}" class="recent-open-btn font-medium max-w-[180px] sm:max-w-[240px] truncate text-left hover:text-indigo-700">${escapeHtml(it.title || it.name)}</button>
+            <button type="button" data-cached-del="${escapeHtml(it.id)}" class="recent-del-btn px-1 text-slate-400 hover:text-rose-600 font-bold" title="Remove saved paper">&times;</button>
+          </div>
+        `).join('');
+        els.recentPapersList.querySelectorAll('.recent-open-btn').forEach((btn) => {
+          btn.addEventListener('click', () => loadCachedPaperById(btn.dataset.cachedId));
+        });
+        els.recentPapersList.querySelectorAll('.recent-del-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteCachedPaperById(btn.dataset.cachedDel);
+          });
+        });
+      }
+
+      // ==========================================
+      // 5c. REAL 2-PAGE SAMPLE SCIENTIFIC PDF GENERATOR (PDF 1.4 Binary)
+      // ==========================================
+      function buildSampleScientificPdfBytes() {
+        const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+        const txt = (font, size, x, y, s) => `BT /${font} ${size} Tf 1 0 0 1 ${x} ${y} Tm (${esc(s)}) Tj ET`;
+
+        // Page 1 (612 x 792, 2-column journal layout): Title, Authors, Abstract, 1. Introduction, 2. Methods, Eq (1), Eq (2), Vector Figure 1
+        const p1 = [
+          // Running header
+          txt('F1', 8, 54, 760, 'Journal of Applied Cognitive Science  2026, 14(2), 112-119'),
+          txt('F1', 8, 468, 760, 'Sample Paper PDF'),
+          '0.75 w 0.82 0.84 0.88 RG 54 752 m 558 752 l S 0 0 0 RG',
+          // Full-width Title
+          txt('F2', 15, 54, 722, 'Auditory Comprehension of Scientific Literature During Brisk Walking:'),
+          txt('F2', 15, 54, 703, 'A Cross-Modal Field Study of Structured Audio Parsing'),
+          // Authors & Affiliations (tests front-matter stripping)
+          txt('F1', 9.5, 54, 682, 'Maya Lin1,*, David K. Okafor1, and Elena Morales2'),
+          txt('F1', 8, 54, 669, '1Department of Cognitive Neuroscience, Metro University, New York, NY 10027, USA'),
+          txt('F1', 8, 54, 658, '2Institute for Human-Computer Interaction, Zurich, Switzerland. *Correspondence: m.lin@metro.edu'),
+          // Abstract (full width)
+          txt('F2', 10.5, 54, 634, 'Abstract'),
+          txt('F1', 9.5, 54, 619, 'Researchers spend hours reading dense two-column PDFs at a desk, yet listening to raw text-to-speech exports is disrupted'),
+          txt('F1', 9.5, 54, 606, 'by inline citations, tables, and fragmented equations. Here we evaluate structured audio parsing during outdoor walking'),
+          txt('F1', 9.5, 54, 593, 'across 48 graduate researchers. Filtering non-narrative clutter improved recall by 34% compared with raw screen readers.'),
+          '0.5 w 0.85 0.87 0.90 RG 54 581 m 558 581 l S 0 0 0 RG',
+
+          // LEFT COLUMN (x = 54..292)
+          txt('F2', 11, 54, 558, '1. Introduction'),
+          txt('F1', 9.5, 54, 542, 'Scientific articles are optimized for visual scanning rather'),
+          txt('F1', 9.5, 54, 529, 'than linear listening (Smith et al., 2023). Standard text'),
+          txt('F1', 9.5, 54, 516, 'extractors read page headers, author footnotes, and'),
+          txt('F1', 9.5, 54, 503, 'parenthetical citations aloud verbatim [1, 2]. This'),
+          txt('F1', 9.5, 54, 490, 'extraneous audio load interrupts working memory and'),
+          txt('F1', 9.5, 54, 477, 'forces listeners to stop walking to check their phones.'),
+
+          txt('F1', 9.5, 66, 456, 'Recent work suggests that moderate aerobic movement'),
+          txt('F1', 9.5, 54, 443, 'enhances conceptual synthesis when cognitive friction is'),
+          txt('F1', 9.5, 54, 430, 'minimized (Chen & Patel, 2024). By replacing tables and'),
+          txt('F1', 9.5, 54, 417, 'display equations with concise spoken cues and tappable'),
+          txt('F1', 9.5, 54, 404, 'visual previews, listeners can stay immersed in the'),
+          txt('F1', 9.5, 54, 391, 'scientific argument while inspecting details on demand.'),
+
+          txt('F2', 11, 54, 362, '2. Methods'),
+          txt('F1', 9.5, 54, 346, 'Forty-eight doctoral researchers completed three 20-minute'),
+          txt('F1', 9.5, 54, 333, 'reading sessions: desk reading, raw PDF text-to-speech,'),
+          txt('F1', 9.5, 54, 320, 'and structured PaperWalk audio during a brisk outdoor'),
+          txt('F1', 9.5, 54, 307, 'walk. We define the Walking Comprehension Index as:'),
+
+          // Display Equation (1) in Left Column
+          txt('F3', 10, 88, 282, 'WCI = (R_walk / R_desk) * 100%'),
+          txt('F1', 9.5, 272, 282, '(1)'),
+
+          txt('F1', 9.5, 54, 258, 'where R_walk denotes post-walk recall accuracy and'),
+          txt('F1', 9.5, 54, 245, 'R_desk denotes baseline desk recall. To model cognitive'),
+          txt('F1', 9.5, 54, 232, 'gain across walking speeds v and noise rates t, we fit:'),
+
+          // Display Equation (2) in Left Column
+          txt('F3', 10, 88, 206, 'C_net = b0 + b1*v - b2*t'),
+          txt('F1', 9.5, 272, 206, '(2)'),
+
+          txt('F1', 9.5, 54, 182, 'All audio synthesis ran locally on each participant phone'),
+          txt('F1', 9.5, 54, 169, 'using on-device neural voices with zero cloud latency.'),
+
+          // RIGHT COLUMN (x = 324..558): Compact Vector Figure 1 + Caption + Full 3. Results (aligned baselines for clean 2-col detection)
+          // Figure box background
+          '0.97 0.98 1.00 rg 324 416 234 148 re f 0.80 0.84 0.92 RG 1 w 324 416 234 148 re S',
+          // Chart title
+          txt('F2', 9, 350, 548, 'Comprehension Accuracy by Mode (%)'),
+          // Axes
+          '0.3 0.35 0.45 RG 1.2 w 356 442 m 356 534 l S 356 442 m 542 442 l S',
+          // Gridlines
+          '0.86 0.89 0.93 RG 0.5 w 356 472 m 542 472 l S 356 502 m 542 502 l S 356 532 m 542 532 l S',
+          // Bars: Raw TTS (58%), Desk (86%), PaperWalk (92%)
+          '0.58 0.64 0.72 rg 376 442 36 52 re f',
+          '0.23 0.51 0.96 rg 434 442 36 77 re f',
+          '0.31 0.27 0.90 rg 492 442 36 84 re f',
+          // Bar labels
+          '0 0 0 rg',
+          txt('F2', 8, 384, 498, '58%'),
+          txt('F2', 8, 442, 523, '86%'),
+          txt('F2', 8, 500, 530, '92%'),
+          txt('F1', 8, 376, 428, 'Raw TTS'),
+          txt('F1', 8, 442, 428, 'Desk'),
+          txt('F1', 8, 490, 428, 'PaperWalk'),
+          // Figure 1 Caption
+          txt('F2', 8.5, 324, 402, 'Fig. 1. Comprehension accuracy across listening modes.'),
+          txt('F1', 8.5, 324, 391, 'PaperWalk audio outperformed raw PDF TTS during walks.'),
+
+          // Right Column: 3. Results (y aligned with Left Column 2. Methods!)
+          txt('F2', 11, 324, 362, '3. Results'),
+          txt('F1', 9.5, 324, 346, 'As shown in Figure 1, structured audio parsing increased'),
+          txt('F1', 9.5, 324, 333, 'comprehension accuracy from 58% under raw TTS to 92%'),
+          txt('F1', 9.5, 324, 320, 'under PaperWalk (p < 0.001, r = 0.84, n = 48). Listeners'),
+          txt('F1', 9.5, 324, 307, 'reported significantly lower mental fatigue and checked'),
+          txt('F1', 9.5, 324, 294, 'their phone screens 71% less frequently during walks.'),
+
+          txt('F1', 9.5, 336, 271, 'Across all three sessions, participants completed the'),
+          txt('F1', 9.5, 324, 258, 'structured audio papers in 18.2 minutes on average,'),
+          txt('F1', 9.5, 324, 245, 'compared with 24.6 minutes for raw screen readers.'),
+          txt('F1', 9.5, 324, 232, 'Sentence highlighting allowed rapid visual verification'),
+          txt('F1', 9.5, 324, 219, 'whenever listeners paused at a figure or equation.'),
+          txt('F1', 9.5, 324, 206, 'Detailed condition metrics are summarized in Table 1.'),
+          txt('F1', 9.5, 324, 182, 'Walking speed showed no trade-off with recall score.'),
+          txt('F1', 9.5, 324, 169, 'Even complex methods sections remained clear in audio.'),
+
+          // Page 1 footer
+          txt('F1', 8.5, 302, 36, '1')
+        ].join('\n');
+
+        // Page 2 (612 x 792, 2-column): Table 1, 4. Discussion, References
+        const p2 = [
+          // Running header
+          txt('F1', 8, 54, 760, 'Journal of Applied Cognitive Science  2026, 14(2), 112-119'),
+          txt('F1', 8, 488, 760, 'Lin et al.'),
+          '0.75 w 0.82 0.84 0.88 RG 54 752 m 558 752 l S 0 0 0 RG',
+
+          // Full-width Table 1 at top of Page 2
+          txt('F2', 9, 54, 728, 'Table 1. Summary of comprehension accuracy, completion time, and screen checks across reading modes.'),
+          // Table header background & rules
+          '0.94 0.95 0.98 rg 54 698 504 20 re f 0 0 0 rg',
+          '0.8 w 0.25 0.30 0.40 RG 54 718 m 558 718 l S 54 698 m 558 698 l S',
+          txt('F2', 8.5, 62, 705, 'Condition'),
+          txt('F2', 8.5, 215, 705, 'Recall Accuracy'),
+          txt('F2', 8.5, 340, 705, 'Mean Duration'),
+          txt('F2', 8.5, 455, 705, 'Phone Checks / Walk'),
+          // Row 1
+          txt('F1', 8.5, 62, 684, 'Raw PDF Screen Reader'),
+          txt('F1', 8.5, 215, 684, '58.2% +/- 7.4%'),
+          txt('F1', 8.5, 340, 684, '24.6 min'),
+          txt('F1', 8.5, 455, 684, '11.4 checks'),
+          '0.4 w 0.86 0.88 0.91 RG 54 677 m 558 677 l S',
+          // Row 2
+          txt('F1', 8.5, 62, 663, 'Desk Visual Reading'),
+          txt('F1', 8.5, 215, 663, '86.4% +/- 5.1%'),
+          txt('F1', 8.5, 340, 663, '19.8 min'),
+          txt('F1', 8.5, 455, 663, 'N/A (at desk)'),
+          '0.4 w 0.86 0.88 0.91 RG 54 656 m 558 656 l S',
+          // Row 3
+          txt('F2', 8.5, 62, 642, 'PaperWalk Structured Audio'),
+          txt('F2', 8.5, 215, 642, '92.1% +/- 4.2%'),
+          txt('F2', 8.5, 340, 642, '18.2 min'),
+          txt('F2', 8.5, 455, 642, '3.3 checks'),
+          '0.8 w 0.25 0.30 0.40 RG 54 634 m 558 634 l S 0 0 0 RG',
+
+          // LEFT COLUMN: 4. Discussion
+          txt('F2', 11, 54, 602, '4. Discussion'),
+          txt('F1', 9.5, 54, 586, 'Our findings demonstrate that removing structural clutter'),
+          txt('F1', 9.5, 54, 573, 'before synthesis transforms scientific PDFs into a viable'),
+          txt('F1', 9.5, 54, 560, 'audio medium. As summarized in Table 1, participants'),
+          txt('F1', 9.5, 54, 547, 'finished papers faster while maintaining recall on par'),
+          txt('F1', 9.5, 54, 534, 'with seated desk reading. Crucially, Equation (1) and'),
+          txt('F1', 9.5, 54, 521, 'Figure 1 remained accessible in a single tap whenever'),
+          txt('F1', 9.5, 54, 508, 'listeners wanted to verify exact mathematical notation.'),
+
+          txt('F1', 9.5, 66, 487, 'Running both PDF parsing and neural speech synthesis'),
+          txt('F1', 9.5, 54, 474, 'directly on the phone preserves manuscript privacy and'),
+          txt('F1', 9.5, 54, 461, 'works smoothly even on spotty outdoor connections.'),
+
+          // RIGHT COLUMN: References (tests back-matter stripping)
+          txt('F2', 11, 320, 602, 'References'),
+          txt('F1', 8.5, 320, 586, '1. Smith, J. A., & Lee, R. (2023). Cognitive load in mobile'),
+          txt('F1', 8.5, 320, 574, 'audio interfaces for STEM papers. J. Cog. Eng., 11, 45-58.'),
+          txt('F1', 8.5, 320, 558, '2. Chen, L., & Patel, S. (2024). Walking and creative'),
+          txt('F1', 8.5, 320, 546, 'synthesis in academic reading. Nat. Hum. Behav., 8, 210-219.'),
+
+          // Page 2 footer
+          txt('F1', 8.5, 302, 36, '2')
+        ].join('\n');
+
+        // Assemble valid PDF 1.4 with exact byte offsets in xref table
+        const objects = [
+          '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+          '2 0 obj\n<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>\nendobj\n',
+          '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 8 0 R >>\nendobj\n',
+          '4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 9 0 R >>\nendobj\n',
+          '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+          '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+          '7 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n',
+          `8 0 obj\n<< /Length ${p1.length} >>\nstream\n${p1}\nendstream\nendobj\n`,
+          `9 0 obj\n<< /Length ${p2.length} >>\nstream\n${p2}\nendstream\nendobj\n`
+        ];
+
+        let pdfStr = '%PDF-1.4\n';
+        const offsets = [0];
+        for (const obj of objects) {
+          offsets.push(pdfStr.length);
+          pdfStr += obj;
+        }
+        const xrefPos = pdfStr.length;
+        pdfStr += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) {
+          pdfStr += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pdfStr += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+
+        const bytes = new Uint8Array(pdfStr.length);
+        for (let i = 0; i < pdfStr.length; i++) bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+        return bytes;
+      }
+
+      async function loadRealSamplePdf(showNotice = true) {
+        stopPlayback();
+        if (!window.pdfjsLib) {
+          state.loadedPdfDoc = null;
+          state.loadedPdfFile = null;
+          state.loadedPagesData = null;
+          state.visualAnchors = new Map();
+          state.blockOverrides.clear();
+          state.paper = SAMPLE_PAPER;
+          state.excludedSections.clear();
+          state.playback.currentIndex = 0;
+          state.playback.currentSentenceIndex = 0;
+          applyFiltersAndRender();
+          if (showNotice) showToast('Loaded built-in sample scientific paper');
+          return;
+        }
+        try {
+          const bytes = buildSampleScientificPdfBytes();
+          const fakeFile = {
+            name: 'Sample_Walking_Comprehension_2026.pdf',
+            size: bytes.length,
+            arrayBuffer: async () => bytes.buffer.slice(0)
+          };
+          await parsePdfFile(fakeFile, { skipCache: true });
+          if (showNotice) showToast('Loaded interactive 2-page sample PDF (with Figure, Table & Equations)');
+        } catch (err) {
+          console.error(err);
+          state.paper = SAMPLE_PAPER;
+          applyFiltersAndRender();
+        }
+      }
+
+      async function parsePdfFile(file, opts = {}) {
         if (!window.pdfjsLib) {
           showToast('PDF.js failed to load. Check internet connection.');
           return;
@@ -797,6 +1204,7 @@
 
         try {
           const arrayBuffer = await file.arrayBuffer();
+          const pdfBytesCopy = arrayBuffer.slice(0);
           const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
           const totalPages = pdf.numPages;
 
@@ -844,8 +1252,10 @@
           state.loadedPdfFile = { name: file.name, size: file.size };
           state.loadedPagesData = pagesData;
           state.blockOverrides.clear();
+          clearPiperPrefetchCache();
 
           runGeometricPipeline(UNIVERSAL_CONFIG);
+          if (!opts.skipCache) saveProcessedPdfToCache(state.loadedPdfFile, pdfBytesCopy, pagesData, state.paper ? state.paper.title : file.name);
         } catch (err) {
           console.error(err);
           showToast('Could not parse this PDF. Try a text-based scientific PDF.');
@@ -2717,9 +3127,46 @@
               cropBot: Math.min(dim.h * 0.975, (b.yBot || dim.h * 0.2) + 24),
               cropLeft: eqCropLeft,
               cropRight: eqCropRight,
+              hlX1: Math.max(0, (b.xMin || eqCropLeft) - 6),
+              hlY1: Math.max(0, (b.yTop || 0) - 4),
+              hlX2: Math.min(dim.w, (b.xMax || eqCropRight) + 6),
+              hlY2: Math.min(dim.h, (b.yBot || dim.h * 0.2) + 4),
               pageW: dim.w,
               pageH: dim.h,
               caption: `Display equation on page ${b.page}`
+            });
+            continue;
+          }
+
+          // Section Heading & Body Paragraph PDF anchors (with highlight coordinates)
+          if ((b.role === 'heading' || b.role === 'body') && b.yBot > b.yTop) {
+            const isSec = b.role === 'heading';
+            const key = isSec ? `sec:${b.id}` : `blk:${b.id}`;
+            const bSpan = (b.xMax || 0) - (b.xMin || 0);
+            const bMid = ((b.xMin || 0) + (b.xMax || dim.w)) / 2;
+            const isHalfCol = bSpan > 0 && bSpan < dim.w * 0.54;
+            const cLeft = isHalfCol ? Math.max(0, Math.min((b.xMin || 0) - 18, bMid < dim.w * 0.5 ? 0 : dim.w * 0.48)) : 0;
+            const cRight = isHalfCol ? Math.min(dim.w, Math.max((b.xMax || dim.w) + 18, bMid < dim.w * 0.5 ? dim.w * 0.52 : dim.w)) : dim.w;
+            const cTop = Math.max(dim.h * 0.02, (b.yTop || 0) - (isSec ? 24 : 26));
+            const cBot = isSec
+              ? Math.min(dim.h * 0.97, (b.yBot || 0) + dim.h * 0.26)
+              : Math.min(dim.h * 0.97, (b.yBot || 0) + 28);
+            anchors.set(key, {
+              key,
+              kind: isSec ? 'section' : 'paragraph',
+              label: isSec ? 'Section PDF' : 'PDF',
+              page: b.page,
+              cropTop: cTop,
+              cropBot: cBot,
+              cropLeft: cLeft,
+              cropRight: cRight,
+              hlX1: Math.max(0, (b.xMin || cLeft) - 5),
+              hlY1: Math.max(0, (b.yTop || 0) - 3),
+              hlX2: Math.min(dim.w, (b.xMax || cRight) + 5),
+              hlY2: Math.min(dim.h, (b.yBot || 0) + 3),
+              pageW: dim.w,
+              pageH: dim.h,
+              caption: isSec ? `Section "${t.slice(0, 80)}" on page ${b.page}` : `${b.section} · Page ${b.page}`
             });
           }
         }
@@ -3007,9 +3454,17 @@
           } else {
             const cwc = cleaned.split(/\s+/).filter(Boolean).length;
             spokenWords += cwc;
-            const visualKeys = isEqCue
-              ? (blk.eqAnchorKey && state.visualAnchors && state.visualAnchors.has(blk.eqAnchorKey) ? [blk.eqAnchorKey] : [])
-              : (blk.role === 'body' ? extractVisualRefKeys(blk.raw, state.visualAnchors) : []);
+            let visualKeys = [];
+            if (isEqCue) {
+              if (blk.eqAnchorKey && state.visualAnchors && state.visualAnchors.has(blk.eqAnchorKey)) visualKeys = [blk.eqAnchorKey];
+            } else if (blk.role === 'heading') {
+              const sk = `sec:${blk.id}`;
+              if (state.visualAnchors && state.visualAnchors.has(sk)) visualKeys = [sk];
+            } else if (blk.role === 'body') {
+              visualKeys = extractVisualRefKeys(blk.raw, state.visualAnchors);
+              const bk = `blk:${blk.id}`;
+              if (state.visualAnchors && state.visualAnchors.has(bk)) visualKeys.push(bk);
+            }
             const item = { ...blk, kept: true, isEquationCue: isEqCue, skipReason: null, cleaned, diffHtml, visualKeys, queueIndex: queue.length };
             processed.push(item);
             queue.push(item);
@@ -3095,6 +3550,32 @@
         }).join('');
       }
 
+      function splitIntoSentences(text) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return [];
+        // Protect common scientific abbreviations so we don't split inside them
+        const protectedText = clean.replace(
+          /\b(e\.g|i\.e|vs|approx|et\s+al|Fig|Figs|Eq|Eqs|Sec|No|Dr|Prof|Mr|Mrs|Ms|St|Ref|Refs|Suppl)\./gi,
+          (m) => m.slice(0, -1) + '\uE000'
+        );
+        const parts = protectedText.split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(\[])/);
+        return parts.map((p) => p.replace(/\uE000/g, '.').trim()).filter(Boolean);
+      }
+
+      function updateActiveSentenceHighlight() {
+        const curQ = state.playback.currentIndex;
+        const curS = state.playback.currentSentenceIndex || 0;
+        const playing = state.playback.isPlaying;
+        els.spokenList.querySelectorAll('.spoken-sentence.active-sentence').forEach((el) => {
+          el.classList.remove('active-sentence', 'bg-amber-200/85', 'text-slate-950');
+        });
+        if (!playing) return;
+        const target = els.spokenList.querySelector(`.spoken-sentence[data-qidx="${curQ}"][data-sidx="${curS}"]`);
+        if (target) {
+          target.classList.add('active-sentence', 'bg-amber-200/85', 'text-slate-950');
+        }
+      }
+
       function renderSpokenList() {
         if (!state.spokenQueue.length) {
           els.spokenList.innerHTML = `
@@ -3108,6 +3589,12 @@
           const isCurrent = idx === state.playback.currentIndex;
           const isBookmarked = state.bookmarks.some((b) => b.blockId === item.id && b.paperId === state.paper.id);
           const isHeading = item.role === 'heading';
+          const sentences = (isHeading || item.isEquationCue) ? [item.cleaned] : splitIntoSentences(item.cleaned);
+          const sentencesHtml = sentences.map((sent, sIdx) => {
+            const isActiveSent = isCurrent && state.playback.isPlaying && sIdx === (state.playback.currentSentenceIndex || 0);
+            const hlCls = isActiveSent ? 'active-sentence bg-amber-200/85 text-slate-950' : '';
+            return `<span data-qidx="${idx}" data-sidx="${sIdx}" class="spoken-sentence rounded px-0.5 transition-colors hover:bg-indigo-100/70 ${hlCls}">${escapeHtml(sent)}</span>`;
+          }).join(' ');
           return `
             <div data-qidx="${idx}" class="spoken-item group rounded-xl border p-3.5 transition cursor-pointer ${isCurrent ? 'speaking-card' : 'border-slate-200 bg-white hover:border-indigo-200'}">
               <div class="flex items-start justify-between gap-3">
@@ -3117,7 +3604,7 @@
                     <span class="text-[11px] text-slate-400">· p.${item.page}</span>
                     ${isCurrent && state.playback.isPlaying ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-semibold">Speaking</span>' : ''}
                   </div>
-                  <p class="${isHeading ? 'text-base font-bold text-slate-900' : item.isEquationCue ? 'text-xs font-semibold text-violet-700 italic' : 'text-sm text-slate-700 leading-relaxed'}">${escapeHtml(item.cleaned)}</p>
+                  <p class="${isHeading ? 'text-base font-bold text-slate-900' : item.isEquationCue ? 'text-xs font-semibold text-violet-700 italic' : 'text-sm text-slate-700 leading-relaxed'}">${sentencesHtml}</p>
                   ${(item.visualKeys && item.visualKeys.length && state.loadedPdfDoc) ? `
                     <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
                       ${item.visualKeys.map((vk) => {
@@ -3127,8 +3614,12 @@
                           ? 'bg-violet-50 text-violet-700 border-violet-200 hover:bg-violet-100'
                           : va.kind === 'table'
                             ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                            : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100';
-                        const icon = va.kind === 'equation' ? 'sigma' : va.kind === 'table' ? 'table' : 'image';
+                            : va.kind === 'section'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                              : va.kind === 'paragraph'
+                                ? 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100';
+                        const icon = va.kind === 'equation' ? 'sigma' : va.kind === 'table' ? 'table' : va.kind === 'section' ? 'file-text' : va.kind === 'paragraph' ? 'eye' : 'image';
                         return `<button type="button" data-visual-key="${escapeHtml(vk)}" data-card-idx="${idx}" class="visual-pill-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition ${chipCls}"><i data-lucide="${icon}" class="w-3 h-3"></i><span>${escapeHtml(va.label)} · p.${va.page}</span></button>`;
                       }).join('')}
                     </div>
@@ -3198,15 +3689,16 @@
         }
 
         els.bookmarksList.innerHTML = state.bookmarks.map((bm, idx) => `
-          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3">
+          <div data-jump-bm="${idx}" class="bm-jump-card cursor-pointer rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 p-4 shadow-sm flex items-start justify-between gap-3 transition">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">${escapeHtml(bm.section)} · p.${bm.page}</span>
                 <span class="text-xs text-slate-400 truncate">${escapeHtml(bm.paperTitle)}</span>
+                <span class="text-[11px] font-semibold text-indigo-600">Jump to p.${bm.page} &rarr;</span>
               </div>
               <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(bm.text)}</p>
             </div>
-            <button type="button" data-del-bm="${idx}" class="del-bm-btn p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Remove bookmark">
+            <button type="button" data-del-bm="${idx}" class="del-bm-btn p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition shrink-0" title="Remove bookmark">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -3353,97 +3845,118 @@
         return s;
       }
 
-      // On-Device Neural TTS Loaders (Option 2: Piper WASM, Option 3: Kokoro-82M ONNX)
-      const neuralEngines = {
-        piperMod: null,
-        piperLoading: null,
-        kokoroTts: null,
-        kokoroLoading: null,
-        activeBlobUrl: null
+      // On-Device Piper Neural TTS (@realtimex/piper-tts-web with explicit CDN wasmPaths for GitHub Pages)
+      const piperState = {
+        mod: null,
+        session: null,
+        sessionVoiceId: null,
+        loading: null,
+        activeBlobUrl: null,
+        prefetchCache: new Map(), // key: voiceId::text -> Promise<Blob>
+        synthQueue: Promise.resolve() // serialize WASM predict() calls so prefetch never collides with active synthesis
+      };
+
+      const PIPER_WASM_PATHS = {
+        onnxWasm: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/',
+        piperData: 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data',
+        piperWasm: 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm'
       };
 
       function setNeuralStatus(msg) {
         if (els.neuralStatusText) els.neuralStatusText.textContent = msg;
       }
 
-      async function ensurePiperReady() {
-        if (neuralEngines.piperMod) return neuralEngines.piperMod;
-        if (neuralEngines.piperLoading) return neuralEngines.piperLoading;
-        setNeuralStatus('Loading Piper Neural WASM engine...');
-        neuralEngines.piperLoading = (async () => {
-          const mod = await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm');
-          const api = (mod && typeof mod.predict === 'function') ? mod : (mod && mod.default && typeof mod.default.predict === 'function' ? mod.default : mod);
-          if (!api || typeof api.predict !== 'function') throw new Error('Piper module missing predict()');
-          neuralEngines.piperMod = api;
-          setNeuralStatus('Piper ready (voice downloads ~45 MB on first play and caches locally).');
-          return api;
-        })();
-        try {
-          return await neuralEngines.piperLoading;
-        } catch (err) {
-          neuralEngines.piperLoading = null;
-          setNeuralStatus('Could not load Piper WASM: ' + (err.message || err));
-          throw err;
-        }
+      function clearPiperPrefetchCache() {
+        piperState.prefetchCache.clear();
       }
 
-      async function ensureKokoroReady() {
-        if (neuralEngines.kokoroTts) return neuralEngines.kokoroTts;
-        if (neuralEngines.kokoroLoading) return neuralEngines.kokoroLoading;
-        setNeuralStatus('Loading Kokoro-82M (~86 MB quantized, cached locally)...');
-        neuralEngines.kokoroLoading = (async () => {
-          if (typeof window.Float16Array === 'undefined') {
-            window.Float16Array = Uint16Array;
+      async function getPiperSession(voiceId) {
+        if (piperState.session && piperState.sessionVoiceId === voiceId) return piperState.session;
+        if (piperState.loading) return piperState.loading;
+        setNeuralStatus(`Loading Piper voice (${voiceId})...`);
+        piperState.loading = (async () => {
+          const mod = piperState.mod || await import('https://cdn.jsdelivr.net/npm/@realtimex/piper-tts-web/+esm');
+          const TtsSession = mod.TtsSession || (mod.default && mod.default.TtsSession);
+          if (!TtsSession) throw new Error('TtsSession export not found');
+          // Critical: reset static singleton so switching voices actually loads the newly selected voice model!
+          if ('_instance' in TtsSession) TtsSession._instance = null;
+          if (piperState.session && typeof piperState.session.dispose === 'function') {
+            try { await piperState.session.dispose(); } catch (e) {}
           }
-          const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
-          const KokoroTTS = mod.KokoroTTS || (mod.default && mod.default.KokoroTTS);
-          if (!KokoroTTS) throw new Error('KokoroTTS export not found');
-          const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-            dtype: 'q8',
-            device: 'wasm',
-            progress_callback: (p) => {
-              if (p && typeof p.progress === 'number') {
-                setNeuralStatus(`Downloading Kokoro-82M... ${Math.round(p.progress)}%`);
-              }
-            }
-          });
-          neuralEngines.kokoroTts = tts;
-          setNeuralStatus('Kokoro-82M ready (cached on device).');
-          return tts;
-        })();
-        try {
-          return await neuralEngines.kokoroLoading;
-        } catch (err) {
-          neuralEngines.kokoroLoading = null;
-          setNeuralStatus('Could not load Kokoro-82M: ' + (err.message || err));
-          throw err;
-        }
-      }
-
-      async function synthesizeNeuralBlob(text, engine) {
-        if (engine === 'piper') {
-          const api = await ensurePiperReady();
-          const blob = await api.predict(
-            { text, voiceId: state.playback.piperVoice || 'en_US-hfc_female-medium' },
-            (p) => {
+          const opts = {
+            voiceId,
+            wasmPaths: PIPER_WASM_PATHS,
+            progress: (p) => {
               if (p && p.total > 0) {
                 const pct = Math.min(100, Math.round((p.loaded / p.total) * 100));
-                setNeuralStatus(`Downloading Piper voice... ${pct}%`);
+                setNeuralStatus(`Downloading ${voiceId}... ${pct}%`);
               }
             }
-          );
-          setNeuralStatus('Piper voice ready (cached on device).');
+          };
+          const session = (typeof TtsSession.create === 'function') ? await TtsSession.create(opts) : new TtsSession(opts);
+          piperState.mod = mod;
+          piperState.session = session;
+          piperState.sessionVoiceId = voiceId;
+          return session;
+        })();
+        try {
+          return await piperState.loading;
+        } catch (err) {
+          setNeuralStatus('Piper load error: ' + (err.message || err));
+          throw err;
+        } finally {
+          piperState.loading = null;
+        }
+      }
+
+      function synthesizePiperBlob(text, isBackground = false) {
+        const voiceId = state.playback.piperVoice || 'en_US-hfc_female-medium';
+        const clean = String(text || '').trim();
+        const cacheKey = `${voiceId}::${clean}`;
+        if (piperState.prefetchCache.has(cacheKey)) {
+          return piperState.prefetchCache.get(cacheKey);
+        }
+        // Keep cache bounded (~8 chunks) so mobile memory stays lean
+        if (piperState.prefetchCache.size >= 8) {
+          const oldest = piperState.prefetchCache.keys().next().value;
+          piperState.prefetchCache.delete(oldest);
+        }
+        const job = piperState.synthQueue.then(async () => {
+          const session = await getPiperSession(voiceId);
+          const blob = await session.predict(clean);
+          if (!isBackground) setNeuralStatus(`Piper ready (${voiceId}, cached locally).`);
           return blob;
+        });
+        // Keep synthQueue alive even if one job fails
+        piperState.synthQueue = job.catch(() => {});
+        piperState.prefetchCache.set(cacheKey, job);
+        job.catch(() => { piperState.prefetchCache.delete(cacheKey); });
+        return job;
+      }
+
+      function prefetchUpcomingPiper(currentQueueIdx, sentenceItems, nextFlatIdx) {
+        if (state.playback.ttsEngine !== 'piper') return;
+        const targets = [];
+        if (sentenceItems) {
+          for (let i = nextFlatIdx; i < sentenceItems.length && targets.length < 2; i++) {
+            targets.push(sentenceItems[i].text);
+          }
         }
-        if (engine === 'kokoro') {
-          const tts = await ensureKokoroReady();
-          const out = await tts.generate(text, {
-            voice: state.playback.kokoroVoice || 'af_heart',
-            speed: 1.0
-          });
-          return out.toBlob();
+        // Also pre-synthesize the next 2 upcoming items (next paragraph / next section heading + first sentence!)
+        for (let offset = 1; offset <= 2 && targets.length < 3; offset++) {
+          const nextItem = state.spokenQueue[currentQueueIdx + offset];
+          if (!nextItem) break;
+          const nextSents = (nextItem.role === 'heading' || nextItem.isEquationCue)
+            ? [nextItem.cleaned]
+            : splitIntoSentences(nextItem.cleaned);
+          if (nextSents.length) {
+            const firstChunks = splitIntoSpeechChunks(formatTextForSpeech(nextSents[0]), 240);
+            if (firstChunks.length) targets.push(firstChunks[0]);
+          }
         }
-        throw new Error('Unknown neural engine');
+        for (const t of targets) {
+          synthesizePiperBlob(t, true).catch(() => {});
+        }
       }
 
       // Request iOS 'playback' AudioSession (Safari 16.4+ & iOS Chrome) so audio ignores the hardware Ring/Silent switch
@@ -3468,8 +3981,7 @@
         if (els.optKeepAlive.checked && state.playback.ttsEngine === 'system') {
           try { els.keepAliveAudio.play().catch(() => {}); } catch (e) {}
         }
-        // 4. Prime reusable <audio id="neuralAudio"> synchronously on user tap so screen-off playback works on iOS/Android
-        if (state.playback.ttsEngine !== 'system' && els.neuralAudio) {
+        if (state.playback.ttsEngine === 'piper' && els.neuralAudio) {
           try {
             if (!els.neuralAudio.src) els.neuralAudio.src = els.keepAliveAudio.src;
             els.neuralAudio.play().then(() => { els.neuralAudio.pause(); }).catch(() => {});
@@ -3477,8 +3989,8 @@
         }
       }
 
-      function startPlayback(fromIndex) {
-        if (!('speechSynthesis' in window)) {
+      function startPlayback(fromIndex, fromSentenceIdx) {
+        if (!('speechSynthesis' in window) && state.playback.ttsEngine !== 'piper') {
           showToast('SpeechSynthesis is not supported in this browser.');
           return;
         }
@@ -3487,12 +3999,16 @@
           return;
         }
         if (typeof fromIndex === 'number') {
-          state.playback.currentIndex = Math.max(0, Math.min(state.spokenQueue.length - 1, fromIndex));
+          const nextQ = Math.max(0, Math.min(state.spokenQueue.length - 1, fromIndex));
+          if (nextQ !== state.playback.currentIndex) state.playback.currentSentenceIndex = 0;
+          state.playback.currentIndex = nextQ;
+        }
+        if (typeof fromSentenceIdx === 'number') {
+          state.playback.currentSentenceIndex = Math.max(0, fromSentenceIdx);
         }
         unlockMobileAudio();
         requestWakeLock();
         state.playback.isPlaying = true;
-        // Refresh voices lazily on mobile (iOS Safari populates getVoices() after first user gesture)
         if (!state.voices.length) loadVoices();
         speakCurrentItem(true);
       }
@@ -3517,14 +4033,15 @@
             els.neuralAudio.onerror = null;
             els.neuralAudio.pause();
           }
-          if (neuralEngines.activeBlobUrl) {
-            URL.revokeObjectURL(neuralEngines.activeBlobUrl);
-            neuralEngines.activeBlobUrl = null;
+          if (piperState.activeBlobUrl) {
+            URL.revokeObjectURL(piperState.activeBlobUrl);
+            piperState.activeBlobUrl = null;
           }
         } catch (e) {}
         if ('mediaSession' in navigator) {
           try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
         }
+        updateCachedPaperProgress();
         renderSpokenList();
         updatePlayerUI();
       }
@@ -3559,13 +4076,28 @@
           playSectionChime();
         }
 
-        const spokenText = formatTextForSpeech(item.cleaned);
         const engine = state.playback.ttsEngine || 'system';
-        const chunkLimit = engine === 'system' ? undefined : 220;
-        const chunks = splitIntoSpeechChunks(spokenText, chunkLimit);
-        if (!chunks.length) {
+        const rawSentences = (item.role === 'heading' || item.isEquationCue)
+          ? [item.cleaned]
+          : splitIntoSentences(item.cleaned);
+        const startSIdx = Math.max(0, Math.min(rawSentences.length - 1, state.playback.currentSentenceIndex || 0));
+        state.playback.currentSentenceIndex = startSIdx;
+        updateCachedPaperProgress();
+
+        // Build sentence-aligned speech chunks so every sentence highlights live as it is read!
+        const sentenceItems = [];
+        const chunkCap = engine === 'piper' ? 240 : undefined;
+        for (let s = startSIdx; s < rawSentences.length; s++) {
+          const subChunks = splitIntoSpeechChunks(formatTextForSpeech(rawSentences[s]), chunkCap);
+          for (const sc of subChunks) {
+            sentenceItems.push({ sIdx: s, text: sc });
+          }
+        }
+
+        if (!sentenceItems.length) {
           if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
             state.playback.currentIndex++;
+            state.playback.currentSentenceIndex = 0;
             speakCurrentItem(false);
           } else {
             stopPlayback();
@@ -3577,41 +4109,35 @@
           ? (item.role === 'heading' ? 320 : item.isEquation ? 200 : 80)
           : 0;
 
-        if (engine === 'piper' || engine === 'kokoro') {
+        if (engine === 'piper') {
           const rate = item.role === 'heading' ? Math.max(0.85, state.playback.rate * 0.94) : state.playback.rate;
           let chunkIdx = 0;
-          let prefetched = null;
 
-          const playNeuralChunk = async () => {
+          const playPiperChunk = async () => {
             if (myRun !== speakRunId || !state.playback.isPlaying) return;
+            const curChunk = sentenceItems[chunkIdx];
+            state.playback.currentSentenceIndex = curChunk.sIdx;
+            updateActiveSentenceHighlight();
             try {
-              const blob = (prefetched && prefetched.idx === chunkIdx)
-                ? await prefetched.promise
-                : await synthesizeNeuralBlob(chunks[chunkIdx], engine);
+              const blob = await synthesizePiperBlob(curChunk.text, false);
               if (myRun !== speakRunId || !state.playback.isPlaying) return;
 
-              // Lookahead prefetch next chunk while current chunk plays
-              if (chunkIdx + 1 < chunks.length) {
-                const nextIdx = chunkIdx + 1;
-                prefetched = { idx: nextIdx, promise: synthesizeNeuralBlob(chunks[nextIdx], engine).catch(() => null) };
-              } else {
-                prefetched = null;
-              }
+              // Background prefetch next sentences AND upcoming paragraphs/sections so transitions are seamless!
+              prefetchUpcomingPiper(state.playback.currentIndex, sentenceItems, chunkIdx + 1);
 
-              if (neuralEngines.activeBlobUrl) {
-                URL.revokeObjectURL(neuralEngines.activeBlobUrl);
-              }
+              if (piperState.activeBlobUrl) URL.revokeObjectURL(piperState.activeBlobUrl);
               const url = URL.createObjectURL(blob);
-              neuralEngines.activeBlobUrl = url;
+              piperState.activeBlobUrl = url;
               els.neuralAudio.src = url;
               els.neuralAudio.playbackRate = rate;
               els.neuralAudio.onended = () => {
                 if (myRun !== speakRunId || !state.playback.isPlaying) return;
                 chunkIdx++;
-                if (chunkIdx < chunks.length) {
-                  playNeuralChunk();
+                if (chunkIdx < sentenceItems.length) {
+                  playPiperChunk();
                 } else if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
                   state.playback.currentIndex++;
+                  state.playback.currentSentenceIndex = 0;
                   if (postItemPauseMs > 0) setTimeout(() => { if (myRun === speakRunId && state.playback.isPlaying) speakCurrentItem(false); }, postItemPauseMs);
                   else speakCurrentItem(false);
                 } else {
@@ -3621,7 +4147,7 @@
               };
               els.neuralAudio.onerror = () => {
                 if (myRun !== speakRunId || !state.playback.isPlaying) return;
-                showToast('Neural audio playback error — switching to System voice.');
+                showToast('Piper audio playback error — switching to System voice.');
                 state.playback.ttsEngine = 'system';
                 syncVoiceSettingsUI();
                 speakCurrentItem(false);
@@ -3629,14 +4155,14 @@
               await els.neuralAudio.play();
             } catch (err) {
               if (myRun !== speakRunId || !state.playback.isPlaying) return;
-              showToast(`${engine === 'kokoro' ? 'Kokoro-82M' : 'Piper'} failed (${err.message || 'load error'}) — falling back to System voice.`);
+              showToast(`Piper error (${err.message || 'load failed'}) — falling back to System voice.`);
               state.playback.ttsEngine = 'system';
               syncVoiceSettingsUI();
               speakCurrentItem(false);
             }
           };
 
-          playNeuralChunk();
+          playPiperChunk();
           return;
         }
 
@@ -3648,7 +4174,10 @@
 
         const speakNextChunk = () => {
           if (myRun !== speakRunId || !state.playback.isPlaying) return;
-          const utter = new SpeechSynthesisUtterance(chunks[chunkIdx]);
+          const curChunk = sentenceItems[chunkIdx];
+          state.playback.currentSentenceIndex = curChunk.sIdx;
+          updateActiveSentenceHighlight();
+          const utter = new SpeechSynthesisUtterance(curChunk.text);
           utter.rate = rate;
           utter.pitch = 1;
           utter.volume = 1;
@@ -3667,10 +4196,11 @@
           utter.onend = () => {
             if (myRun !== speakRunId || !state.playback.isPlaying) return;
             chunkIdx++;
-            if (chunkIdx < chunks.length) {
+            if (chunkIdx < sentenceItems.length) {
               speakNextChunk();
             } else if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
               state.playback.currentIndex++;
+              state.playback.currentSentenceIndex = 0;
               if (postItemPauseMs > 0) setTimeout(() => { if (myRun === speakRunId && state.playback.isPlaying) speakCurrentItem(false); }, postItemPauseMs);
               else speakCurrentItem(false);
             } else {
@@ -3721,6 +4251,7 @@
         if (!state.spokenQueue.length) return;
         const next = Math.max(0, Math.min(state.spokenQueue.length - 1, state.playback.currentIndex + delta));
         state.playback.currentIndex = next;
+        state.playback.currentSentenceIndex = 0;
         if (state.playback.isPlaying) {
           speakCurrentItem();
         } else {
@@ -3964,17 +4495,7 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettingsModal(); });
 
       els.loadSampleBtn.addEventListener('click', () => {
-        stopPlayback();
-        state.loadedPdfDoc = null;
-        state.loadedPdfFile = null;
-        state.loadedPagesData = null;
-        state.visualAnchors = new Map();
-        state.blockOverrides.clear();
-        state.paper = SAMPLE_PAPER;
-        state.excludedSections.clear();
-        state.playback.currentIndex = 0;
-        applyFiltersAndRender();
-        showToast('Loaded built-in sample scientific paper');
+        loadRealSamplePdf(true);
       });
 
       document.querySelectorAll('.preset-btn').forEach((btn) => {
@@ -4068,10 +4589,29 @@
 
           const outCanvas = container.querySelector('.visual-crop-canvas');
           if (!outCanvas) return;
+          const drawHighlight = (ctx, offX, offY) => {
+            const hx1 = (anchor.hlX1 != null ? anchor.hlX1 : (anchor.cropLeft || 0)) * scale - offX;
+            const hy1 = (anchor.hlY1 != null ? anchor.hlY1 : (anchor.cropTop || 0)) * scale - offY;
+            const hx2 = (anchor.hlX2 != null ? anchor.hlX2 : (anchor.cropRight || anchor.pageW || fullCanvas.width / scale)) * scale - offX;
+            const hy2 = (anchor.hlY2 != null ? anchor.hlY2 : (anchor.cropBot || anchor.pageH)) * scale - offY;
+            const hw = Math.max(20, hx2 - hx1);
+            const hh = Math.max(14, hy2 - hy1);
+            const isMathOrVis = anchor.kind === 'equation' || anchor.kind === 'figure' || anchor.kind === 'table';
+            ctx.save();
+            ctx.fillStyle = isMathOrVis ? 'rgba(99, 102, 241, 0.14)' : 'rgba(250, 204, 21, 0.26)';
+            ctx.strokeStyle = isMathOrVis ? 'rgba(79, 70, 229, 0.75)' : 'rgba(217, 119, 6, 0.85)';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(hx1, hy1, hw, hh);
+            ctx.strokeRect(hx1, hy1, hw, hh);
+            ctx.restore();
+          };
+
           if (fullPageMode) {
             outCanvas.width = fullCanvas.width;
             outCanvas.height = fullCanvas.height;
-            outCanvas.getContext('2d').drawImage(fullCanvas, 0, 0);
+            const ctx = outCanvas.getContext('2d');
+            ctx.drawImage(fullCanvas, 0, 0);
+            drawHighlight(ctx, 0, 0);
           } else {
             const sx = Math.max(0, Math.floor((anchor.cropLeft || 0) * scale));
             const ex = Math.min(fullCanvas.width, Math.ceil((anchor.cropRight || anchor.pageW || fullCanvas.width / scale) * scale));
@@ -4081,7 +4621,9 @@
             const sh = Math.max(60, ey - sy);
             outCanvas.width = sw;
             outCanvas.height = sh;
-            outCanvas.getContext('2d').drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            const ctx = outCanvas.getContext('2d');
+            ctx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            drawHighlight(ctx, sx, sy);
           }
         } catch (err) {
           container.innerHTML = '<div class="text-xs text-rose-600">Could not render PDF preview for this page.</div>';
@@ -4116,13 +4658,24 @@
           toggleBookmarkAt(Number(bmBtn.dataset.bmIdx));
           return;
         }
+        const sentSpan = e.target.closest('.spoken-sentence');
+        if (sentSpan) {
+          const qidx = Number(sentSpan.dataset.qidx);
+          const sidx = Number(sentSpan.dataset.sidx);
+          if (state.playback.isPlaying && state.playback.currentIndex === qidx && (state.playback.currentSentenceIndex || 0) === sidx) {
+            stopPlayback();
+          } else {
+            startPlayback(qidx, sidx);
+          }
+          return;
+        }
         const card = e.target.closest('.spoken-item');
         if (card) {
           const qidx = Number(card.dataset.qidx);
           if (state.playback.isPlaying && state.playback.currentIndex === qidx) {
             stopPlayback();
           } else {
-            startPlayback(qidx);
+            startPlayback(qidx, 0);
           }
         }
       });
@@ -4141,13 +4694,55 @@
         });
       });
 
-      els.bookmarksList.addEventListener('click', (e) => {
+      els.bookmarksList.addEventListener('click', async (e) => {
         const delBtn = e.target.closest('.del-bm-btn');
-        if (!delBtn) return;
-        state.bookmarks.splice(Number(delBtn.dataset.delBm), 1);
-        saveBookmarks();
-        renderAll();
-        showToast('Bookmark deleted');
+        if (delBtn) {
+          e.stopPropagation();
+          state.bookmarks.splice(Number(delBtn.dataset.delBm), 1);
+          saveBookmarks();
+          renderAll();
+          showToast('Bookmark deleted');
+          return;
+        }
+        const card = e.target.closest('.bm-jump-card');
+        if (!card) return;
+        const bm = state.bookmarks[Number(card.dataset.jumpBm)];
+        if (!bm) return;
+
+        // If bookmark belongs to a different cached paper in IndexedDB, reopen it first
+        if (state.paper && bm.paperTitle && state.paper.title !== bm.paperTitle) {
+          const cached = await listCachedPapers();
+          const match = cached.find((c) => c.title === bm.paperTitle || c.name === bm.paperTitle);
+          if (match) await loadCachedPaperById(match.id);
+        }
+
+        // Find exact blockId, or fallback to matching text / page
+        let targetIdx = state.spokenQueue.findIndex((q) => q.id === bm.blockId);
+        if (targetIdx < 0) {
+          targetIdx = state.spokenQueue.findIndex((q) => q.page === bm.page && q.section === bm.section);
+        }
+        if (targetIdx < 0) {
+          targetIdx = state.spokenQueue.findIndex((q) => q.page === bm.page);
+        }
+
+        // Switch to Listen & Walk tab
+        const listenTabBtn = document.querySelector('.tab-btn[data-tab="listen"]');
+        if (listenTabBtn) listenTabBtn.click();
+
+        if (targetIdx >= 0) {
+          stopPlayback();
+          state.playback.currentIndex = targetIdx;
+          state.playback.currentSentenceIndex = 0;
+          renderSpokenList();
+          updatePlayerUI();
+          setTimeout(() => {
+            const el = els.spokenList.querySelector(`[data-qidx="${targetIdx}"]`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+          showToast(`Jumped to ${bm.section} · Page ${bm.page}`);
+        } else {
+          showToast('Open that paper to jump to this bookmark.');
+        }
       });
 
       els.playPauseBtn.addEventListener('click', () => {
@@ -4156,18 +4751,22 @@
       });
 
       function syncVoiceSettingsUI() {
-        const eng = state.playback.ttsEngine || 'system';
+        const eng = state.playback.ttsEngine === 'piper' ? 'piper' : 'system';
         if (els.ttsEngineSelect) els.ttsEngineSelect.value = eng;
         if (els.piperVoiceSelect) els.piperVoiceSelect.value = state.playback.piperVoice || 'en_US-hfc_female-medium';
-        if (els.kokoroVoiceSelect) els.kokoroVoiceSelect.value = state.playback.kokoroVoice || 'af_heart';
         if (els.optProsody) els.optProsody.checked = !!state.playback.prosody;
         if (els.systemVoiceGroup) els.systemVoiceGroup.classList.toggle('hidden', eng !== 'system');
         if (els.piperVoiceGroup) els.piperVoiceGroup.classList.toggle('hidden', eng !== 'piper');
-        if (els.kokoroVoiceGroup) els.kokoroVoiceGroup.classList.toggle('hidden', eng !== 'kokoro');
-        if (els.neuralModelBox) els.neuralModelBox.classList.toggle('hidden', eng === 'system');
+        if (els.neuralModelBox) els.neuralModelBox.classList.toggle('hidden', eng !== 'piper');
       }
       syncVoiceSettingsUI();
 
+      if (els.refreshVoicesBtn) {
+        els.refreshVoicesBtn.addEventListener('click', () => {
+          loadVoices();
+          showToast(`Found ${state.voices.length} system voices.`);
+        });
+      }
       if (els.ttsEngineSelect) {
         els.ttsEngineSelect.addEventListener('change', (e) => {
           state.playback.ttsEngine = e.target.value;
@@ -4179,40 +4778,32 @@
       if (els.piperVoiceSelect) {
         els.piperVoiceSelect.addEventListener('change', (e) => {
           state.playback.piperVoice = e.target.value;
+          piperState.session = null;
+          piperState.sessionVoiceId = null;
+          clearPiperPrefetchCache();
           try { localStorage.setItem('paperwalk_piper_voice', state.playback.piperVoice); } catch (err) {}
           if (state.playback.isPlaying && state.playback.ttsEngine === 'piper') speakCurrentItem(true);
         });
       }
-      if (els.kokoroVoiceSelect) {
-        els.kokoroVoiceSelect.addEventListener('change', (e) => {
-          state.playback.kokoroVoice = e.target.value;
-          try { localStorage.setItem('paperwalk_kokoro_voice', state.playback.kokoroVoice); } catch (err) {}
-          if (state.playback.isPlaying && state.playback.ttsEngine === 'kokoro') speakCurrentItem(true);
-        });
-      }
-      if (els.optProsody) {
-        els.optProsody.addEventListener('change', (e) => {
-          state.playback.prosody = !!e.target.checked;
-        });
-      }
       if (els.preloadNeuralBtn) {
         els.preloadNeuralBtn.addEventListener('click', async () => {
-          const eng = state.playback.ttsEngine;
           els.preloadNeuralBtn.disabled = true;
           els.preloadNeuralBtn.textContent = 'Loading...';
           try {
-            if (eng === 'piper') {
-              await synthesizeNeuralBlob('Ready.', 'piper');
-            } else if (eng === 'kokoro') {
-              await ensureKokoroReady();
-            }
-            showToast(`${eng === 'kokoro' ? 'Kokoro-82M' : 'Piper'} cached and ready!`);
+            await synthesizePiperBlob('Ready.');
+            showToast('Piper voice cached and ready!');
           } catch (err) {
-            showToast(`Failed to load ${eng}: ${err.message || err}`);
+            showToast(`Piper load failed: ${err.message || err}`);
           } finally {
             els.preloadNeuralBtn.disabled = false;
             els.preloadNeuralBtn.textContent = 'Preload';
           }
+        });
+      }
+      if (els.optProsody) {
+        els.optProsody.checked = !!state.playback.prosody;
+        els.optProsody.addEventListener('change', (e) => {
+          state.playback.prosody = !!e.target.checked;
         });
       }
 
@@ -4223,25 +4814,22 @@
           audioDiagText.classList.remove('hidden');
           unlockMobileAudio();
           playSectionChime();
-          const eng = state.playback.ttsEngine || 'system';
           const sampleLine = formatTextForSpeech('PaperWalk voice test, e.g. reading a scientific paper while walking.');
-
-          if (eng === 'piper' || eng === 'kokoro') {
-            audioDiagText.textContent = `Synthesizing sample with ${eng === 'kokoro' ? 'Kokoro-82M' : 'Piper'}... (first run downloads model)`;
+          if (state.playback.ttsEngine === 'piper') {
+            audioDiagText.textContent = 'Synthesizing sample with Piper Neural WASM...';
             try {
-              const blob = await synthesizeNeuralBlob(sampleLine, eng);
-              if (neuralEngines.activeBlobUrl) URL.revokeObjectURL(neuralEngines.activeBlobUrl);
-              neuralEngines.activeBlobUrl = URL.createObjectURL(blob);
-              els.neuralAudio.src = neuralEngines.activeBlobUrl;
+              const blob = await synthesizePiperBlob(sampleLine);
+              if (piperState.activeBlobUrl) URL.revokeObjectURL(piperState.activeBlobUrl);
+              piperState.activeBlobUrl = URL.createObjectURL(blob);
+              els.neuralAudio.src = piperState.activeBlobUrl;
               els.neuralAudio.playbackRate = state.playback.rate || 1.0;
               await els.neuralAudio.play();
-              audioDiagText.textContent = `Playing ${eng === 'kokoro' ? 'Kokoro-82M' : 'Piper'} neural audio (supports screen-off playback).`;
+              audioDiagText.textContent = 'Playing Piper neural audio (100% on-device, supports screen-off).';
             } catch (err) {
-              audioDiagText.textContent = `Neural TTS error: ${err.message || err}`;
+              audioDiagText.textContent = `Piper error: ${err.message || err}`;
             }
             return;
           }
-
           if (!('speechSynthesis' in window)) {
             audioDiagText.textContent = 'Browser does not support speechSynthesis.';
             return;
@@ -4262,7 +4850,7 @@
           audioDiagText.textContent = `Testing... Voices: ${state.voices.length} · Voice: ${v ? v.name : 'Default'}`;
           u.onstart = () => {
             started = true;
-            audioDiagText.textContent = `System speech started (${v ? v.name : 'Default'}, ${state.voices.length} voices).`;
+            audioDiagText.textContent = `Voice started (${v ? v.name : 'Default'}, ${state.voices.length} voices).`;
           };
           u.onerror = (ev) => {
             audioDiagText.textContent = `Speech error: ${ev.error || 'unknown'} (${state.voices.length} voices).`;
@@ -4271,7 +4859,7 @@
           synth.speak(u);
           setTimeout(() => {
             if (!started) {
-              audioDiagText.textContent = `Speech did not start (${state.voices.length} voices). Open in Safari/Chrome (or try Piper/Kokoro neural engine).`;
+              audioDiagText.textContent = `Speech did not start (${state.voices.length} voices). Open in Safari/Chrome for audio.`;
             }
           }, 1500);
         });
@@ -4286,7 +4874,7 @@
         state.playback.rate = parseFloat(e.target.value) || 1.0;
         renderAll();
         if (state.playback.isPlaying) {
-          if (state.playback.ttsEngine !== 'system' && els.neuralAudio && !els.neuralAudio.paused) {
+          if (state.playback.ttsEngine === 'piper' && els.neuralAudio && !els.neuralAudio.paused) {
             els.neuralAudio.playbackRate = state.playback.rate;
           } else {
             speakCurrentItem();
@@ -4297,31 +4885,7 @@
       els.voiceSelect.addEventListener('change', (e) => {
         state.playback.voiceURI = e.target.value;
         try { localStorage.setItem('paperwalk_voice_uri', state.playback.voiceURI); } catch (err) {}
-        if (state.playback.isPlaying && state.playback.ttsEngine === 'system') speakCurrentItem();
-      });
-
-      els.copyCleanTextBtn.addEventListener('click', () => {
-        const txt = state.spokenQueue.map((q) => (q.role === 'heading' ? `\n## ${q.cleaned}\n` : q.cleaned)).join('\n\n').trim();
-        copyTextFallback(txt, 'Copied cleaned script to clipboard');
-      });
-
-      els.exportScriptBtn.addEventListener('click', () => {
-        const txt = `${state.paper.title}\n${'='.repeat(40)}\n\n` +
-          state.spokenQueue.map((q) => (q.role === 'heading' ? `\n[${q.cleaned.toUpperCase()}]\n` : q.cleaned)).join('\n\n');
-        downloadFile('paperwalk-cleaned.txt', txt, 'text/plain');
-        showToast('Downloaded cleaned text script');
-      });
-
-      els.exportBookmarksBtn.addEventListener('click', () => {
-        if (!state.bookmarks.length) {
-          showToast('No bookmarks to export.');
-          return;
-        }
-        const md = '# PaperWalk Bookmarks\n\n' + state.bookmarks.map((b) =>
-          `### ${b.paperTitle} (${b.section}, p.${b.page})\n> ${b.text}\n`
-        ).join('\n');
-        downloadFile('paperwalk-bookmarks.md', md, 'text/markdown');
-        showToast('Exported bookmarks as Markdown');
+        if (state.playback.isPlaying) speakCurrentItem();
       });
 
       els.dlManifestBtn.addEventListener('click', () => {
@@ -4344,10 +4908,7 @@
         showToast('Downloaded sw.js');
       });
 
-      els.dlIrBtn.addEventListener('click', () => {
-        downloadFile('paperwalk-semantic-ir.json', JSON.stringify(state.paper, null, 2), 'application/json');
-        showToast('Exported Semantic IR JSON');
-      });
+
 
       function renderCapabilities() {
         const hasTTS = 'speechSynthesis' in window;
@@ -4362,10 +4923,13 @@
       }
 
       // Initialize app
+      if (els.clearRecentPapersBtn) {
+        els.clearRecentPapersBtn.addEventListener('click', clearAllCachedPapers);
+      }
+      renderRecentPapersBar();
       initSilentKeepAliveWav();
       renderCapabilities();
-      state.paper = SAMPLE_PAPER;
-      applyFiltersAndRender();
+      loadRealSamplePdf(false);
     })();
   </script>
 </body>
