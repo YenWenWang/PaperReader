@@ -370,9 +370,7 @@
             <option value="2.0">2.0x</option>
           </select>
 
-          <select id="voiceSelect" aria-label="Voice" class="bg-slate-800 text-slate-100 text-xs rounded-lg px-2 py-1.5 border border-slate-700 max-w-[130px] sm:max-w-[180px] truncate focus:outline-none focus:border-indigo-400">
-            <option value="">System Default</option>
-          </select>
+
         </div>
       </div>
     </div>
@@ -391,7 +389,74 @@
         </button>
       </div>
       <div class="p-5 space-y-3 text-sm max-h-[75vh] overflow-y-auto custom-scroll">
-        <p class="text-xs text-slate-500 mb-1">Changes update the spoken queue live.</p>
+        <!-- Voice & Speech Engine Section -->
+        <div class="space-y-3 pb-3.5 border-b border-slate-200">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Voice &amp; Speech Engine</p>
+          <div class="space-y-1">
+            <label for="ttsEngineSelect" class="block text-xs font-medium text-slate-700">Engine (100% On-Device)</label>
+            <select id="ttsEngineSelect" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="system">System Voices (Fastest · iOS/Android Premium)</option>
+              <option value="piper">Piper Neural (On-Device · ~45 MB · Screen-Off)</option>
+              <option value="kokoro">Kokoro-82M Neural (Best Quality · ~86 MB · Screen-Off)</option>
+            </select>
+          </div>
+
+          <div id="systemVoiceGroup" class="space-y-1">
+            <label for="voiceSelect" class="block text-xs font-medium text-slate-700">System Voice</label>
+            <select id="voiceSelect" aria-label="Voice" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="">Auto Best (Prefers Premium / Enhanced)</option>
+            </select>
+            <p class="text-[11px] text-slate-500 leading-snug">iPhone tip: Download free natural voices in <strong>Settings &rarr; Accessibility &rarr; Spoken Content &rarr; Voices &rarr; English</strong> (e.g. Zoe/Ava Premium).</p>
+          </div>
+
+          <div id="piperVoiceGroup" class="hidden space-y-1">
+            <label for="piperVoiceSelect" class="block text-xs font-medium text-slate-700">Piper Neural Voice</label>
+            <select id="piperVoiceSelect" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="en_US-hfc_female-medium">US Female (HFC · Natural)</option>
+              <option value="en_US-lessac-medium">US Neutral (Lessac · Clear)</option>
+              <option value="en_US-ryan-medium">US Male (Ryan · Warm)</option>
+              <option value="en_GB-alba-medium">UK Female (Alba · Crisp)</option>
+            </select>
+          </div>
+
+          <div id="kokoroVoiceGroup" class="hidden space-y-1">
+            <label for="kokoroVoiceSelect" class="block text-xs font-medium text-slate-700">Kokoro-82M Voice</label>
+            <select id="kokoroVoiceSelect" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="af_heart">Heart (US Female · Warm)</option>
+              <option value="af_bella">Bella (US Female · Clear)</option>
+              <option value="am_michael">Michael (US Male · Calm)</option>
+              <option value="bf_emma">Emma (UK Female · Crisp)</option>
+            </select>
+          </div>
+
+          <div id="neuralModelBox" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-100 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="neuralStatusText" class="text-[11px] text-indigo-900 font-medium">Downloads once and caches locally in your browser.</span>
+              <button id="preloadNeuralBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Preload</button>
+            </div>
+            <p class="text-[11px] text-indigo-700/80">Plays through standard audio so your phone can lock with the screen off.</p>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 cursor-pointer pt-1">
+            <span class="text-slate-700">Natural phrasing &amp; prosody <span class="text-xs text-slate-400">e.g. &rarr; for example, pauses</span></span>
+            <input id="optProsody" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-slate-700">Section transition chime</span>
+            <input id="optChime" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-slate-700">Pocket lock-screen keep-alive</span>
+            <input id="optKeepAlive" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          </label>
+          <div class="pt-1">
+            <button id="testAudioBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">🔊 Test Selected Voice &amp; Audio</button>
+            <p id="audioDiagText" class="mt-1.5 text-[11px] text-slate-500 hidden"></p>
+          </div>
+        </div>
+
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-1">Parser Filters</p>
+        <p class="text-xs text-slate-500 -mt-1 mb-1">Changes update the spoken queue live.</p>
         <label class="flex items-center justify-between gap-2 cursor-pointer">
           <span class="text-slate-700">Skip headers, footers &amp; line #s</span>
           <input id="optHeaders" type="checkbox" checked class="filter-toggle w-4 h-4 accent-indigo-600 rounded" />
@@ -428,20 +493,7 @@
           <span class="text-slate-700">Normalize units &amp; symbols for speech</span>
           <input id="optNormalize" type="checkbox" checked class="filter-toggle w-4 h-4 accent-indigo-600 rounded" />
         </label>
-        <div class="pt-3 border-t border-slate-100 space-y-3">
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="text-slate-700">Section transition chime</span>
-            <input id="optChime" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
-          </label>
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="text-slate-700">Pocket lock-screen keep-alive</span>
-            <input id="optKeepAlive" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
-          </label>
-          <div class="pt-2 border-t border-slate-100">
-            <button id="testAudioBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">🔊 Test Phone Audio &amp; Voice</button>
-            <p id="audioDiagText" class="mt-1.5 text-[11px] text-slate-500 hidden"></p>
-          </div>
-        </div>
+
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
         <button id="doneSettingsBtn" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Done</button>
@@ -461,6 +513,7 @@
 
   <!-- Silent Keep-Alive Audio Element -->
   <audio id="keepAliveAudio" loop playsinline class="hidden"></audio>
+  <audio id="neuralAudio" playsinline class="hidden"></audio>
 
   <script>
     (function () {
@@ -576,7 +629,11 @@
           isPlaying: false,
           currentIndex: 0,
           rate: 1.0,
-          voiceURI: ''
+          voiceURI: (() => { try { return localStorage.getItem('paperwalk_voice_uri') || ''; } catch (e) { return ''; } })(),
+          ttsEngine: (() => { try { return localStorage.getItem('paperwalk_tts_engine') || 'system'; } catch (e) { return 'system'; } })(),
+          piperVoice: (() => { try { return localStorage.getItem('paperwalk_piper_voice') || 'en_US-hfc_female-medium'; } catch (e) { return 'en_US-hfc_female-medium'; } })(),
+          kokoroVoice: (() => { try { return localStorage.getItem('paperwalk_kokoro_voice') || 'af_heart'; } catch (e) { return 'af_heart'; } })(),
+          prosody: true
         },
         voices: [],
         bookmarks: (() => {
@@ -643,8 +700,19 @@
         bookmarkCurrentBtn: document.getElementById('bookmarkCurrentBtn'),
         speedSelect: document.getElementById('speedSelect'),
         voiceSelect: document.getElementById('voiceSelect'),
+        ttsEngineSelect: document.getElementById('ttsEngineSelect'),
+        piperVoiceSelect: document.getElementById('piperVoiceSelect'),
+        kokoroVoiceSelect: document.getElementById('kokoroVoiceSelect'),
+        systemVoiceGroup: document.getElementById('systemVoiceGroup'),
+        piperVoiceGroup: document.getElementById('piperVoiceGroup'),
+        kokoroVoiceGroup: document.getElementById('kokoroVoiceGroup'),
+        neuralModelBox: document.getElementById('neuralModelBox'),
+        neuralStatusText: document.getElementById('neuralStatusText'),
+        preloadNeuralBtn: document.getElementById('preloadNeuralBtn'),
+        optProsody: document.getElementById('optProsody'),
         toast: document.getElementById('toast'),
         keepAliveAudio: document.getElementById('keepAliveAudio'),
+        neuralAudio: document.getElementById('neuralAudio'),
       };
 
       let toastTimer = null;
@@ -3171,8 +3239,12 @@
         const enVoices = v.filter((x) => /^en/i.test(x.lang));
         const list = enVoices.length ? enVoices : v;
 
-        els.voiceSelect.innerHTML = `<option value="">System Default</option>` +
-          list.map((voice) => `<option value="${escapeHtml(voice.voiceURI)}">${escapeHtml(voice.name)} (${escapeHtml(voice.lang)})</option>`).join('');
+        const sorted = [...list].sort((a, b) => {
+          const score = (x) => (/premium|siri/i.test(x.name) ? 3 : /enhanced|natural|neural/i.test(x.name) ? 2 : x.localService ? 1 : 0);
+          return score(b) - score(a);
+        });
+        els.voiceSelect.innerHTML = `<option value="">Auto Best (Prefers Premium / Enhanced)</option>` +
+          sorted.map((voice) => `<option value="${escapeHtml(voice.voiceURI)}">${escapeHtml(voice.name)} (${escapeHtml(voice.lang)})</option>`).join('');
 
         if (state.playback.voiceURI) {
           els.voiceSelect.value = state.playback.voiceURI;
@@ -3248,10 +3320,130 @@
       function pickBestDefaultVoice() {
         const v = state.voices.length ? state.voices : (('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : []);
         if (!v.length) return null;
-        // On iOS/mobile, explicit local English voices (e.g. Samantha / Daniel / Google US English) are far more reliable than leaving voice null
-        const enLocal = v.filter((x) => x.localService && /^en[-_]/i.test(x.lang || ''));
-        const preferred = enLocal.find((x) => /samantha|aaron|daniel|karen|alex|google us english/i.test(x.name || ''));
-        return preferred || enLocal.find((x) => x.default) || enLocal[0] || v.find((x) => /^en/i.test(x.lang || '')) || v[0] || null;
+        const enAll = v.filter((x) => /^en[-_]/i.test(x.lang || ''));
+        const enLocal = enAll.filter((x) => x.localService);
+        const pool = enLocal.length ? enLocal : (enAll.length ? enAll : v);
+        // Prefer Apple/Android Premium, Siri, Enhanced, or Natural neural system voices first
+        const premium = pool.find((x) => /premium|siri/i.test(x.name || ''));
+        if (premium) return premium;
+        const enhanced = pool.find((x) => /enhanced|natural|neural/i.test(x.name || ''));
+        if (enhanced) return enhanced;
+        const preferred = pool.find((x) => /zoe|ava|evan|samantha|aaron|daniel|karen|alex|google us english/i.test(x.name || ''));
+        return preferred || pool.find((x) => x.default) || pool[0] || null;
+      }
+
+      // Option 4: Prosody & scientific shorthand expansion for natural spoken cadence
+      function formatTextForSpeech(text) {
+        let s = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!s || !state.playback.prosody) return s;
+        s = s
+          .replace(/\be\.g\.,?\s*/gi, 'for example, ')
+          .replace(/\bi\.e\.,?\s*/gi, 'that is, ')
+          .replace(/\bvs\.\s*/gi, 'versus ')
+          .replace(/\bapprox\.\s*/gi, 'approximately ')
+          .replace(/\bet\s+al\./gi, 'and colleagues')
+          .replace(/\bFigs?\.\s*(?=\d)/g, 'Figure ')
+          .replace(/\bEqs?\.\s*(?=\(?\d)/g, 'Equation ')
+          .replace(/\bSec\.\s*(?=\d)/g, 'Section ')
+          .replace(/\bNo\.\s*(?=\d)/g, 'number ')
+          .replace(/\s*;\s*/g, '; ')
+          .replace(/\s+([.,!?;:])/g, '$1')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        return s;
+      }
+
+      // On-Device Neural TTS Loaders (Option 2: Piper WASM, Option 3: Kokoro-82M ONNX)
+      const neuralEngines = {
+        piperMod: null,
+        piperLoading: null,
+        kokoroTts: null,
+        kokoroLoading: null,
+        activeBlobUrl: null
+      };
+
+      function setNeuralStatus(msg) {
+        if (els.neuralStatusText) els.neuralStatusText.textContent = msg;
+      }
+
+      async function ensurePiperReady() {
+        if (neuralEngines.piperMod) return neuralEngines.piperMod;
+        if (neuralEngines.piperLoading) return neuralEngines.piperLoading;
+        setNeuralStatus('Loading Piper Neural WASM engine...');
+        neuralEngines.piperLoading = (async () => {
+          const mod = await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm');
+          const api = (mod && typeof mod.predict === 'function') ? mod : (mod && mod.default && typeof mod.default.predict === 'function' ? mod.default : mod);
+          if (!api || typeof api.predict !== 'function') throw new Error('Piper module missing predict()');
+          neuralEngines.piperMod = api;
+          setNeuralStatus('Piper ready (voice downloads ~45 MB on first play and caches locally).');
+          return api;
+        })();
+        try {
+          return await neuralEngines.piperLoading;
+        } catch (err) {
+          neuralEngines.piperLoading = null;
+          setNeuralStatus('Could not load Piper WASM: ' + (err.message || err));
+          throw err;
+        }
+      }
+
+      async function ensureKokoroReady() {
+        if (neuralEngines.kokoroTts) return neuralEngines.kokoroTts;
+        if (neuralEngines.kokoroLoading) return neuralEngines.kokoroLoading;
+        setNeuralStatus('Loading Kokoro-82M (~86 MB quantized, cached locally)...');
+        neuralEngines.kokoroLoading = (async () => {
+          if (typeof window.Float16Array === 'undefined') {
+            window.Float16Array = Uint16Array;
+          }
+          const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+          const KokoroTTS = mod.KokoroTTS || (mod.default && mod.default.KokoroTTS);
+          if (!KokoroTTS) throw new Error('KokoroTTS export not found');
+          const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+            dtype: 'q8',
+            device: 'wasm',
+            progress_callback: (p) => {
+              if (p && typeof p.progress === 'number') {
+                setNeuralStatus(`Downloading Kokoro-82M... ${Math.round(p.progress)}%`);
+              }
+            }
+          });
+          neuralEngines.kokoroTts = tts;
+          setNeuralStatus('Kokoro-82M ready (cached on device).');
+          return tts;
+        })();
+        try {
+          return await neuralEngines.kokoroLoading;
+        } catch (err) {
+          neuralEngines.kokoroLoading = null;
+          setNeuralStatus('Could not load Kokoro-82M: ' + (err.message || err));
+          throw err;
+        }
+      }
+
+      async function synthesizeNeuralBlob(text, engine) {
+        if (engine === 'piper') {
+          const api = await ensurePiperReady();
+          const blob = await api.predict(
+            { text, voiceId: state.playback.piperVoice || 'en_US-hfc_female-medium' },
+            (p) => {
+              if (p && p.total > 0) {
+                const pct = Math.min(100, Math.round((p.loaded / p.total) * 100));
+                setNeuralStatus(`Downloading Piper voice... ${pct}%`);
+              }
+            }
+          );
+          setNeuralStatus('Piper voice ready (cached on device).');
+          return blob;
+        }
+        if (engine === 'kokoro') {
+          const tts = await ensureKokoroReady();
+          const out = await tts.generate(text, {
+            voice: state.playback.kokoroVoice || 'af_heart',
+            speed: 1.0
+          });
+          return out.toBlob();
+        }
+        throw new Error('Unknown neural engine');
       }
 
       // Request iOS 'playback' AudioSession (Safari 16.4+ & iOS Chrome) so audio ignores the hardware Ring/Silent switch
@@ -3273,8 +3465,15 @@
           }
         } catch (e) {}
         // 3. Silent HTML5 <audio> WAV bridge synchronously inside tap gesture (ensures Playback audio route on older iOS too)
-        if (els.optKeepAlive.checked) {
+        if (els.optKeepAlive.checked && state.playback.ttsEngine === 'system') {
           try { els.keepAliveAudio.play().catch(() => {}); } catch (e) {}
+        }
+        // 4. Prime reusable <audio id="neuralAudio"> synchronously on user tap so screen-off playback works on iOS/Android
+        if (state.playback.ttsEngine !== 'system' && els.neuralAudio) {
+          try {
+            if (!els.neuralAudio.src) els.neuralAudio.src = els.keepAliveAudio.src;
+            els.neuralAudio.play().then(() => { els.neuralAudio.pause(); }).catch(() => {});
+          } catch (e) {}
         }
       }
 
@@ -3312,6 +3511,17 @@
           }
         }
         try { els.keepAliveAudio.pause(); } catch (e) {}
+        try {
+          if (els.neuralAudio) {
+            els.neuralAudio.onended = null;
+            els.neuralAudio.onerror = null;
+            els.neuralAudio.pause();
+          }
+          if (neuralEngines.activeBlobUrl) {
+            URL.revokeObjectURL(neuralEngines.activeBlobUrl);
+            neuralEngines.activeBlobUrl = null;
+          }
+        } catch (e) {}
         if ('mediaSession' in navigator) {
           try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
         }
@@ -3349,7 +3559,10 @@
           playSectionChime();
         }
 
-        const chunks = splitIntoSpeechChunks(item.cleaned);
+        const spokenText = formatTextForSpeech(item.cleaned);
+        const engine = state.playback.ttsEngine || 'system';
+        const chunkLimit = engine === 'system' ? undefined : 220;
+        const chunks = splitIntoSpeechChunks(spokenText, chunkLimit);
         if (!chunks.length) {
           if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
             state.playback.currentIndex++;
@@ -3357,6 +3570,73 @@
           } else {
             stopPlayback();
           }
+          return;
+        }
+
+        const postItemPauseMs = state.playback.prosody
+          ? (item.role === 'heading' ? 320 : item.isEquation ? 200 : 80)
+          : 0;
+
+        if (engine === 'piper' || engine === 'kokoro') {
+          const rate = item.role === 'heading' ? Math.max(0.85, state.playback.rate * 0.94) : state.playback.rate;
+          let chunkIdx = 0;
+          let prefetched = null;
+
+          const playNeuralChunk = async () => {
+            if (myRun !== speakRunId || !state.playback.isPlaying) return;
+            try {
+              const blob = (prefetched && prefetched.idx === chunkIdx)
+                ? await prefetched.promise
+                : await synthesizeNeuralBlob(chunks[chunkIdx], engine);
+              if (myRun !== speakRunId || !state.playback.isPlaying) return;
+
+              // Lookahead prefetch next chunk while current chunk plays
+              if (chunkIdx + 1 < chunks.length) {
+                const nextIdx = chunkIdx + 1;
+                prefetched = { idx: nextIdx, promise: synthesizeNeuralBlob(chunks[nextIdx], engine).catch(() => null) };
+              } else {
+                prefetched = null;
+              }
+
+              if (neuralEngines.activeBlobUrl) {
+                URL.revokeObjectURL(neuralEngines.activeBlobUrl);
+              }
+              const url = URL.createObjectURL(blob);
+              neuralEngines.activeBlobUrl = url;
+              els.neuralAudio.src = url;
+              els.neuralAudio.playbackRate = rate;
+              els.neuralAudio.onended = () => {
+                if (myRun !== speakRunId || !state.playback.isPlaying) return;
+                chunkIdx++;
+                if (chunkIdx < chunks.length) {
+                  playNeuralChunk();
+                } else if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
+                  state.playback.currentIndex++;
+                  if (postItemPauseMs > 0) setTimeout(() => { if (myRun === speakRunId && state.playback.isPlaying) speakCurrentItem(false); }, postItemPauseMs);
+                  else speakCurrentItem(false);
+                } else {
+                  stopPlayback();
+                  showToast('Finished paper!');
+                }
+              };
+              els.neuralAudio.onerror = () => {
+                if (myRun !== speakRunId || !state.playback.isPlaying) return;
+                showToast('Neural audio playback error — switching to System voice.');
+                state.playback.ttsEngine = 'system';
+                syncVoiceSettingsUI();
+                speakCurrentItem(false);
+              };
+              await els.neuralAudio.play();
+            } catch (err) {
+              if (myRun !== speakRunId || !state.playback.isPlaying) return;
+              showToast(`${engine === 'kokoro' ? 'Kokoro-82M' : 'Piper'} failed (${err.message || 'load error'}) — falling back to System voice.`);
+              state.playback.ttsEngine = 'system';
+              syncVoiceSettingsUI();
+              speakCurrentItem(false);
+            }
+          };
+
+          playNeuralChunk();
           return;
         }
 
@@ -3391,7 +3671,8 @@
               speakNextChunk();
             } else if (state.playback.currentIndex + 1 < state.spokenQueue.length) {
               state.playback.currentIndex++;
-              speakCurrentItem(false);
+              if (postItemPauseMs > 0) setTimeout(() => { if (myRun === speakRunId && state.playback.isPlaying) speakCurrentItem(false); }, postItemPauseMs);
+              else speakCurrentItem(false);
             } else {
               stopPlayback();
               showToast('Finished paper!');
@@ -3874,13 +4155,93 @@
         else startPlayback();
       });
 
+      function syncVoiceSettingsUI() {
+        const eng = state.playback.ttsEngine || 'system';
+        if (els.ttsEngineSelect) els.ttsEngineSelect.value = eng;
+        if (els.piperVoiceSelect) els.piperVoiceSelect.value = state.playback.piperVoice || 'en_US-hfc_female-medium';
+        if (els.kokoroVoiceSelect) els.kokoroVoiceSelect.value = state.playback.kokoroVoice || 'af_heart';
+        if (els.optProsody) els.optProsody.checked = !!state.playback.prosody;
+        if (els.systemVoiceGroup) els.systemVoiceGroup.classList.toggle('hidden', eng !== 'system');
+        if (els.piperVoiceGroup) els.piperVoiceGroup.classList.toggle('hidden', eng !== 'piper');
+        if (els.kokoroVoiceGroup) els.kokoroVoiceGroup.classList.toggle('hidden', eng !== 'kokoro');
+        if (els.neuralModelBox) els.neuralModelBox.classList.toggle('hidden', eng === 'system');
+      }
+      syncVoiceSettingsUI();
+
+      if (els.ttsEngineSelect) {
+        els.ttsEngineSelect.addEventListener('change', (e) => {
+          state.playback.ttsEngine = e.target.value;
+          try { localStorage.setItem('paperwalk_tts_engine', state.playback.ttsEngine); } catch (err) {}
+          syncVoiceSettingsUI();
+          if (state.playback.isPlaying) speakCurrentItem(true);
+        });
+      }
+      if (els.piperVoiceSelect) {
+        els.piperVoiceSelect.addEventListener('change', (e) => {
+          state.playback.piperVoice = e.target.value;
+          try { localStorage.setItem('paperwalk_piper_voice', state.playback.piperVoice); } catch (err) {}
+          if (state.playback.isPlaying && state.playback.ttsEngine === 'piper') speakCurrentItem(true);
+        });
+      }
+      if (els.kokoroVoiceSelect) {
+        els.kokoroVoiceSelect.addEventListener('change', (e) => {
+          state.playback.kokoroVoice = e.target.value;
+          try { localStorage.setItem('paperwalk_kokoro_voice', state.playback.kokoroVoice); } catch (err) {}
+          if (state.playback.isPlaying && state.playback.ttsEngine === 'kokoro') speakCurrentItem(true);
+        });
+      }
+      if (els.optProsody) {
+        els.optProsody.addEventListener('change', (e) => {
+          state.playback.prosody = !!e.target.checked;
+        });
+      }
+      if (els.preloadNeuralBtn) {
+        els.preloadNeuralBtn.addEventListener('click', async () => {
+          const eng = state.playback.ttsEngine;
+          els.preloadNeuralBtn.disabled = true;
+          els.preloadNeuralBtn.textContent = 'Loading...';
+          try {
+            if (eng === 'piper') {
+              await synthesizeNeuralBlob('Ready.', 'piper');
+            } else if (eng === 'kokoro') {
+              await ensureKokoroReady();
+            }
+            showToast(`${eng === 'kokoro' ? 'Kokoro-82M' : 'Piper'} cached and ready!`);
+          } catch (err) {
+            showToast(`Failed to load ${eng}: ${err.message || err}`);
+          } finally {
+            els.preloadNeuralBtn.disabled = false;
+            els.preloadNeuralBtn.textContent = 'Preload';
+          }
+        });
+      }
+
       const testAudioBtn = document.getElementById('testAudioBtn');
       const audioDiagText = document.getElementById('audioDiagText');
       if (testAudioBtn && audioDiagText) {
-        testAudioBtn.addEventListener('click', () => {
+        testAudioBtn.addEventListener('click', async () => {
           audioDiagText.classList.remove('hidden');
           unlockMobileAudio();
           playSectionChime();
+          const eng = state.playback.ttsEngine || 'system';
+          const sampleLine = formatTextForSpeech('PaperWalk voice test, e.g. reading a scientific paper while walking.');
+
+          if (eng === 'piper' || eng === 'kokoro') {
+            audioDiagText.textContent = `Synthesizing sample with ${eng === 'kokoro' ? 'Kokoro-82M' : 'Piper'}... (first run downloads model)`;
+            try {
+              const blob = await synthesizeNeuralBlob(sampleLine, eng);
+              if (neuralEngines.activeBlobUrl) URL.revokeObjectURL(neuralEngines.activeBlobUrl);
+              neuralEngines.activeBlobUrl = URL.createObjectURL(blob);
+              els.neuralAudio.src = neuralEngines.activeBlobUrl;
+              els.neuralAudio.playbackRate = state.playback.rate || 1.0;
+              await els.neuralAudio.play();
+              audioDiagText.textContent = `Playing ${eng === 'kokoro' ? 'Kokoro-82M' : 'Piper'} neural audio (supports screen-off playback).`;
+            } catch (err) {
+              audioDiagText.textContent = `Neural TTS error: ${err.message || err}`;
+            }
+            return;
+          }
+
           if (!('speechSynthesis' in window)) {
             audioDiagText.textContent = 'Browser does not support speechSynthesis.';
             return;
@@ -3892,16 +4253,16 @@
           const v = state.playback.voiceURI
             ? state.voices.find((x) => x.voiceURI === state.playback.voiceURI)
             : pickBestDefaultVoice();
-          const u = new SpeechSynthesisUtterance('PaperWalk audio test.');
+          const u = new SpeechSynthesisUtterance(sampleLine);
           u.lang = (v && v.lang) ? v.lang : 'en-US';
           u.volume = 1;
-          u.rate = 1;
+          u.rate = state.playback.rate || 1;
           if (v) u.voice = v;
           let started = false;
           audioDiagText.textContent = `Testing... Voices: ${state.voices.length} · Voice: ${v ? v.name : 'Default'}`;
           u.onstart = () => {
             started = true;
-            audioDiagText.textContent = `Speech engine started (${v ? v.name : 'Default'}, ${state.voices.length} voices). If you heard the chime but not speech on iPhone, flip the side Silent switch OFF (YouTube ignores Silent mode, Safari speech does not).`;
+            audioDiagText.textContent = `System speech started (${v ? v.name : 'Default'}, ${state.voices.length} voices).`;
           };
           u.onerror = (ev) => {
             audioDiagText.textContent = `Speech error: ${ev.error || 'unknown'} (${state.voices.length} voices).`;
@@ -3910,7 +4271,7 @@
           synth.speak(u);
           setTimeout(() => {
             if (!started) {
-              audioDiagText.textContent = `Speech did not start (${state.voices.length} voices). Check iPhone Silent switch or open directly in Safari/Chrome.`;
+              audioDiagText.textContent = `Speech did not start (${state.voices.length} voices). Open in Safari/Chrome (or try Piper/Kokoro neural engine).`;
             }
           }, 1500);
         });
@@ -3924,12 +4285,19 @@
       els.speedSelect.addEventListener('change', (e) => {
         state.playback.rate = parseFloat(e.target.value) || 1.0;
         renderAll();
-        if (state.playback.isPlaying) speakCurrentItem();
+        if (state.playback.isPlaying) {
+          if (state.playback.ttsEngine !== 'system' && els.neuralAudio && !els.neuralAudio.paused) {
+            els.neuralAudio.playbackRate = state.playback.rate;
+          } else {
+            speakCurrentItem();
+          }
+        }
       });
 
       els.voiceSelect.addEventListener('change', (e) => {
         state.playback.voiceURI = e.target.value;
-        if (state.playback.isPlaying) speakCurrentItem();
+        try { localStorage.setItem('paperwalk_voice_uri', state.playback.voiceURI); } catch (err) {}
+        if (state.playback.isPlaying && state.playback.ttsEngine === 'system') speakCurrentItem();
       });
 
       els.copyCleanTextBtn.addEventListener('click', () => {
